@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import ProgressBar from '../components/ProgressBar';
@@ -10,6 +10,7 @@ import { calculateStudyStreak, formatStudyTime } from '../utils/studyStats';
  * Страница вводного курса: список уроков и общий прогресс.
  */
 export default function CoursePage() {
+  const [search, setSearch] = useState('');
   const completedTasks = useSelector((state) => state.course.completedTasks);
   const studyStats = useSelector((state) => state.course.studyStats);
   const user = useSelector((state) => state.auth.user);
@@ -37,6 +38,8 @@ export default function CoursePage() {
     return stats;
   }, [completedTasks]);
 
+  const normalizedSearch = search.trim().toLocaleLowerCase('ru');
+  const filteredLessons = courseLessons.filter((lesson) => !normalizedSearch || [lesson.title, lesson.subtitle, lesson.intro, ...lesson.topics].join(' ').toLocaleLowerCase('ru').includes(normalizedSearch));
   const doneTotal = completedTasks.length;
   const studyStreak = calculateStudyStreak(studyStats.dailySeconds);
   const percent = TOTAL_COURSE_TASKS
@@ -103,8 +106,14 @@ export default function CoursePage() {
         {!user ? <p className="course-page__summary-note">Войдите в аккаунт, чтобы сохранять время обучения и серию занятий.</p> : null}
       </section>
 
-      <ol className="course-list">
-        {courseLessons.map((lesson) => {
+      <section className="course-search" aria-label="Поиск по урокам">
+        <label htmlFor="course-search-input">Найти урок или тему</label>
+        <input id="course-search-input" type="search" className="field__input" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Например, циклы, функции, списки..." />
+        <p>{filteredLessons.length} из {courseLessons.length} уроков</p>
+      </section>
+
+      {filteredLessons.length ? <ol className="course-list">
+        {filteredLessons.map((lesson) => {
           const stat = lessonStats[lesson.slug];
 
           return (
@@ -142,7 +151,7 @@ export default function CoursePage() {
             </li>
           );
         })}
-      </ol>
+      </ol> : <p className="alert alert--info">Ничего не найдено. Попробуйте изменить запрос.</p>}
     </div>
   );
 }

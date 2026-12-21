@@ -11,6 +11,9 @@ import ProgressPage from './pages/ProgressPage';
 import CoursePage from './pages/CoursePage';
 import CourseLessonPage from './pages/CourseLessonPage';
 import NotFoundPage from './pages/NotFoundPage';
+import ProfilePage from './pages/ProfilePage';
+import SandboxPage from './pages/SandboxPage';
+import CertificatePage from './pages/CertificatePage';
 import { restoreSession } from './features/auth/authSlice';
 import { loadUserProgress } from './features/progress/progressSlice';
 import { loadCourseUserProgress } from './features/course/courseSlice';
@@ -60,6 +63,7 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/course" element={<CoursePage />} />
+        <Route path="/sandbox" element={<SandboxPage />} />
         <Route path="/course/:slug" element={<CourseLessonPage />} />
         <Route path="/game/:slug" element={<GamePage />} />
         <Route
@@ -70,6 +74,8 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+        <Route path="/certificate" element={<ProtectedRoute><CertificatePage /></ProtectedRoute>} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Layout>

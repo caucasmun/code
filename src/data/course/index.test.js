@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { courseLessons, TOTAL_LESSONS, TOTAL_COURSE_TASKS, getLessonBySlug, getNextLesson } from './index';
 
 describe('Python course', () => {
-  it('contains 27 lessons in a stable learning order', () => {
-    expect(TOTAL_LESSONS).toBe(27);
+  it('contains 42 lessons in a stable learning order', () => {
+    expect(TOTAL_LESSONS).toBe(42);
     expect(courseLessons[0].slug).toBe('start-python');
-    expect(courseLessons.at(-1).slug).toBe('final-project');
-    expect(new Set(courseLessons.map((lesson) => lesson.slug)).size).toBe(27);
+    expect(courseLessons.at(-1).slug).toBe('project-quest');
+    expect(new Set(courseLessons.map((lesson) => lesson.slug)).size).toBe(42);
   });
 
   it('provides theory and an executable practice task in every lesson', () => {
-    expect(TOTAL_COURSE_TASKS).toBe(27);
+    expect(TOTAL_COURSE_TASKS).toBe(42);
     for (const lesson of courseLessons) {
       expect(lesson.theory.length).toBeGreaterThan(0);
       expect(lesson.practice.length).toBeGreaterThan(0);
@@ -18,9 +18,17 @@ describe('Python course', () => {
     }
   });
 
+  it('includes the four practical projects', () => {
+    const projects = courseLessons.filter((lesson) => lesson.slug.startsWith('project-'));
+    expect(projects.map((lesson) => lesson.slug)).toEqual([
+      'project-number', 'project-calculator', 'project-tasks', 'project-quest',
+    ]);
+  });
+
   it('resolves lesson navigation', () => {
     expect(getLessonBySlug('input').number).toBe(6);
     expect(getNextLesson('input').slug).toBe('type-conversion');
-    expect(getNextLesson('final-project')).toBeNull();
+    expect(getNextLesson('final-project').slug).toBe('basics-python');
+    expect(getNextLesson('project-quest')).toBeNull();
   });
 });

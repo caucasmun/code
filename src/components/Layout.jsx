@@ -67,12 +67,14 @@ export default function Layout({ children }) {
             <NavLink to="/course" className="layout__link" onClick={closeMenu}>
               Курс
             </NavLink>
+            <NavLink to="/sandbox" className="layout__link" onClick={closeMenu}>Песочница</NavLink>
             <NavLink to="/progress" className="layout__link" onClick={closeMenu}>
               Прогресс
             </NavLink>
 
             {user ? (
               <>
+                <NavLink to="/profile" className="layout__link" onClick={closeMenu}>Профиль</NavLink>
                 <span className="layout__user" title={user.email}>
                   {user.email}
                 </span>
