@@ -98,8 +98,10 @@ export default function Layout({ children }) {
             <NavLink to="/progress" className="layout__link" onClick={closeMenu}>Прогресс</NavLink>
             {user ? (
               <>
-                <NavLink to="/profile" className="layout__link" onClick={closeMenu}>Профиль</NavLink>
-                <span className="layout__user" title={user.email}>{user.email}</span>
+                <NavLink to="/profile" className="layout__profile-link" onClick={closeMenu} title={user.email} aria-label={`Профиль: ${user.email}`}>
+                  <span className="layout__avatar" aria-hidden="true">{(user.email || "U").trim().charAt(0).toUpperCase()}</span>
+                  <span className="layout__profile-label">Профиль</span>
+                </NavLink>
                 <button type="button" className="button button--ghost" onClick={handleLogout}>Выйти</button>
               </>
             ) : (
