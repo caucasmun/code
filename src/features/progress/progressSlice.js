@@ -103,7 +103,7 @@ export const persistProgress = (userId, progress) => (dispatch) => {
  * Игра считается пройденной только по реальному игровому событию
  * (победа или выполнение задания), а не просто за её открытие.
  */
-export const markGameCompleted = ({ userId, slug, progress, won }) => (dispatch) => {
+export const markGameCompleted = ({ userId, slug, progress, won, bestScore }) => (dispatch) => {
   const game = getGameBySlug(slug);
   if (!game) return;
 
@@ -118,6 +118,7 @@ export const markGameCompleted = ({ userId, slug, progress, won }) => (dispatch)
       ...previousStats,
       gamesPlayed: previousStats.gamesPlayed + 1,
       gamesWon: previousStats.gamesWon + (won ? 1 : 0),
+      bestScore: Math.max(previousStats.bestScore || 0, bestScore || 0),
     },
   };
 
