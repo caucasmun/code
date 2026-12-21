@@ -8,6 +8,11 @@ export default function CertificatePage() {
   const completedTasks = useSelector((state) => state.course.completedTasks);
   const completedLessons = courseLessons.filter((lesson) => lesson.practice.length > 0 && lesson.practice.every((task) => completedTasks.includes(lesson.slug + '/' + task.id)));
   const complete = completedLessons.length === courseLessons.length;
+  let certificateName = user.email.split('@')[0];
+  try {
+    const profile = JSON.parse(localStorage.getItem('kod-v-igre:profile:' + user.id) || 'null');
+    if (profile?.displayName?.trim()) certificateName = profile.displayName.trim();
+  } catch { /* используем имя из email, если профиль недоступен */ }
 
   useEffect(() => { document.title = 'Сертификат — Код в игре'; }, []);
 
@@ -25,7 +30,7 @@ export default function CertificatePage() {
           <p className="certificate-kicker">СЕРТИФИКАТ</p>
           <h1>Об успешном завершении курса</h1>
           <p className="certificate-copy">Настоящий сертификат подтверждает, что</p>
-          <h2 className="certificate-name">{user.email.split('@')[0]}</h2>
+          <h2 className="certificate-name">{certificateName}</h2>
           <p className="certificate-copy">успешно прошёл(ла) учебную программу «Python с нуля», выполнил(а) практические задания и завершил(а) итоговые проекты.</p>
           <div className="certificate-meta"><span><strong>{courseLessons.length}</strong> уроков</span><span><strong>{completedTasks.length}</strong> заданий</span><span><strong>{new Date().toLocaleDateString('ru-RU')}</strong> дата выдачи</span></div>
           <div className="certificate-footer"><span>Код в игре<br/><small>Образовательный проект</small></span><span className="certificate-seal">ЗАВЕРШЕНО</span></div>
