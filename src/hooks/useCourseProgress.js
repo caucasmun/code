@@ -1,14 +1,11 @@
 import { useCallback, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toggleCourseTask } from '../features/course/courseSlice';
+import { courseLessons } from '../data/course';
 
 /**
- * Хук для работы с прогрессом вводного курса.
- *
- * Гость может проходить уроки и проверять код, но отметки сохраняются
- * только авторизованному пользователю.
- *
- * @param {string} lessonSlug Идентификатор урока.
+ * Прогресс текущей версии курса.
+ * Идентификаторы v2 не смешиваются со старыми отметками из предыдущей программы.
  */
 export default function useCourseProgress(lessonSlug) {
   const dispatch = useDispatch();
@@ -19,29 +16,33 @@ export default function useCourseProgress(lessonSlug) {
 
   const userId = user ? user.id : null;
   const canEdit = Boolean(userId);
+  const currentLesson = courseLessons.find((lesson) => lesson.slug === lessonSlug);
 
-  /** Отмечает задание урока выполненным (или снимает отметку). */
-  const toggleTaskCompletion = useCallback(
-    (taskId) => {
-      if (!canEdit) return;
-      dispatch(toggleCourseTask({ userId, taskId: `${lessonSlug}/${taskId}`, completedTasks, studyStats }));
-    },
-    [dispatch, canEdit, userId, lessonSlug, completedTasks, studyStats],
+  const currentTaskIds = useMemo(
+    () => new Set((currentLesson?.practice || []).map((task) => String(task.id))),
+    [currentLesson],
   );
 
-  /** Проверяет, выполнено ли задание урока. */
+  const toggleTaskCompletion = useCallback(
+    (taskId) => {
+      if (!canEdit || !currentTaskIds.has(String(taskId))) return;
+      dispatch(toggleCourseTask({ userId, taskId: `${lessonSlug}/${taskId}`, completedTasks, studyStats }));
+    },
+    [dispatch, canEdit, currentTaskIds, userId, lessonSlug, completedTasks, studyStats],
+  );
+
   const isTaskCompleted = useCallback(
     (taskId) => completedTasks.includes(`${lessonSlug}/${taskId}`),
     [completedTasks, lessonSlug],
   );
 
-  /** Идентификаторы выполненных заданий текущего урока. */
   const lessonCompletedIds = useMemo(
     () =>
       completedTasks
         .filter((id) => id.startsWith(`${lessonSlug}/`))
-        .map((id) => id.slice(lessonSlug.length + 1)),
-    [completedTasks, lessonSlug],
+        .map((id) => id.slice(lessonSlug.length + 1))
+        .filter((id) => currentTaskIds.has(id)),
+    [completedTasks, lessonSlug, currentTaskIds],
   );
 
   return {
