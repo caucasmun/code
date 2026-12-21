@@ -93,3 +93,10 @@
   .certificate { padding:0; box-shadow:none; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
   .certificate-inner { min-height:175mm; }
 }
+
+.profile-completed-lessons { list-style:none; padding:0; margin:14px 0 0; }
+.profile-completed-lessons li { margin:0; border-top:1px solid var(--border); }
+.profile-completed-lessons a { display:flex; align-items:center; gap:12px; padding:12px 4px; color:var(--text-primary); }
+.profile-completed-lessons a > span:first-child { font-size:22px; }
+.profile-completed-lessons a > span:nth-child(2) { flex:1; }
+.profile-completed-lessons strong { color:var(--accent); font-size:.8rem; }
