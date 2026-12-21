@@ -111,6 +111,11 @@ export default function ProfilePage() {
       </section>
 
       <section className="profile-panel">
+        <div className="profile-section-heading"><div><h2>Пройденные уроки</h2><p>{lessonsDone} уроков завершено</p></div><Link className="button button--ghost button--small" to="/course">Все уроки</Link></div>
+        {completedLessonList.length ? <ul className="profile-completed-lessons">{completedLessonList.map((lesson) => <li key={lesson.slug}><Link to={"/course/" + lesson.slug}><span>{lesson.icon}</span><span>Урок {lesson.number}: {lesson.title}</span><strong>Пройден</strong></Link></li>)}</ul> : <p className="profile-muted">Здесь появятся уроки, после того как ты выполнишь все задания в них.</p>}
+      </section>
+
+      <section className="profile-panel">
         <div className="profile-section-heading"><div><h2>Достижения</h2><p>{achievements.filter((item) => item.unlocked).length} из {achievements.length} открыто</p></div></div>
         <div className="profile-achievements">{achievements.map((item) => <article key={item.title} className={'profile-achievement ' + (item.unlocked ? 'is-unlocked' : '')}><span>{item.icon}</span><div><strong>{item.title}</strong><p>{item.detail}</p></div><small>{item.unlocked ? 'Получено' : 'Закрыто'}</small></article>)}</div>
       </section>
