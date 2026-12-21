@@ -421,3 +421,18 @@
   }
 }
 
+
+
+/* Course progress and achievement dashboard */
+.progress-page__course,
+.progress-page__achievements { margin-bottom: var(--space-xl); }
+.progress-page__section-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-md); }
+.progress-page__section-note { margin: 0 0 var(--space-md); color: var(--text-muted); font-size: 13px; }
+.achievement-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-md); }
+.achievement-card { display: flex; align-items: center; gap: var(--space-md); min-width: 0; padding: var(--space-md); background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-large); opacity: .68; }
+.achievement-card--unlocked { opacity: 1; border-color: var(--accent); }
+.achievement-card__icon { font-size: 25px; }
+.achievement-card h3 { margin: 0 0 3px; font-size: 15px; }
+.achievement-card p { margin: 0; color: var(--text-muted); font-size: 12px; }
+.achievement-card__status { margin-left: auto; color: var(--text-muted); font-size: 11px; white-space: nowrap; }
+@media (max-width: 640px) { .progress-page__section-heading { align-items: flex-start; flex-direction: column; } .achievement-card { flex-wrap: wrap; } }
