@@ -2,7 +2,7 @@ import { useState } from 'react';
 import CodeEditor from './CodeEditor';
 import { runPython } from '../utils/pythonRunner';
 function readDraft(taskId, fallback) {
-  try { return window.localStorage.getItem('python-draft:' + taskId) ?? fallback; }
+  try { return window.localStorage.getItem('python-draft:' + taskId + ':' + (task.title || '')) ?? fallback; }
   catch { return fallback; }
 }
 
@@ -14,7 +14,7 @@ export default function PythonTask({ task, isCompleted = false, onSolved }) {
   const [solved, setSolved] = useState(false);
   const handleCodeChange = (nextCode) => {
     setCode(nextCode);
-    try { window.localStorage.setItem('python-draft:' + task.id, nextCode); } catch { /* draft remains in memory */ }
+    try { window.localStorage.setItem('python-draft:' + task.id + ':' + (task.title || ''), nextCode); } catch { /* draft remains in memory */ }
   };
   const clearDraft = () => {
     setCode(task.starterCode || '');
