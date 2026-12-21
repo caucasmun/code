@@ -1,5 +1,5 @@
 const makeTask = (id, title, description, expectedOutput, options = {}) => ({
-  id: \`v2-\${id}\`,
+  id: 'v2-' + id,
   title,
   description,
   expectedOutput,
@@ -550,4 +550,4 @@ export const getPreviousLesson = (slug) => {
   const index = courseLessons.findIndex((lesson) => lesson.slug === slug);
   return index <= 0 ? null : courseLessons[index - 1] || null;
 };
-export const getCourseTaskIds = () => courseLessons.flatMap((lesson) => lesson.practice.map((task) => \`\${lesson.slug}/\${task.id}\`));
+export const getCourseTaskIds = () => courseLessons.flatMap((lesson) => lesson.practice.map((task) => lesson.slug + '/' + task.id));
