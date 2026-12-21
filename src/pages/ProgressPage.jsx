@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import ProgressBar from '../components/ProgressBar';
 import { games, TOTAL_GAMES, TOTAL_TASKS } from '../data/games';
+import { courseLessons, TOTAL_COURSE_TASKS } from '../data/course';
 import {
   selectCompletedTasksCount,
   selectGamesProgressPercent,
@@ -21,6 +22,13 @@ export default function ProgressPage() {
   const completedTasks = useSelector((state) => state.progress.completedTasks);
   const stats = useSelector((state) => state.progress.stats);
   const storageWarning = useSelector((state) => state.progress.storageWarning);
+  const courseTasks = useSelector((state) => state.course.completedTasks);
+  const courseStorageWarning = useSelector((state) => state.course.storageWarning);
+  const courseTasksDone = courseTasks.length;
+  const coursePercent = TOTAL_COURSE_TASKS ? Math.round((courseTasksDone / TOTAL_COURSE_TASKS) * 100) : 0;
+  const lessonsDone = courseLessons.filter((lesson) => lesson.practice.length > 0 && lesson.practice.every((task) => courseTasks.includes(lesson.slug + '/' + task.id))).length;
+  const gamesPlayed = Object.values(stats).reduce((sum, item) => sum + (item.gamesPlayed || 0), 0);
+  const gamesWon = Object.values(stats).reduce((sum, item) => sum + (item.gamesWon || 0), 0);
 
   const gamesPercent = useSelector(selectGamesProgressPercent);
   const tasksPercent = useSelector(selectTasksProgressPercent);
@@ -37,6 +45,7 @@ export default function ProgressPage() {
         {user ? <p className="progress-page__subtitle">Аккаунт: {user.email}</p> : null}
       </header>
 
+      {courseStorageWarning ? <p className="alert alert--warning" role="alert">{courseStorageWarning}</p> : null}
       {storageWarning ? (
         <p className="alert alert--warning" role="alert">
           {storageWarning}
@@ -68,6 +77,38 @@ export default function ProgressPage() {
           <ProgressBar value={gamesPercent} max={100} label="Процент" />
           <p className="progress-page__card-note">Заданий выполнено: {tasksPercent}%</p>
         </div>
+      </section>
+
+      <section className="progress-page__course" aria-labelledby="progress-course-title">
+        <div className="progress-page__section-heading">
+          <div>
+            <h2 id="progress-course-title" className="section-title">Курс Python</h2>
+            <p className="progress-page__section-note">{lessonsDone} из {courseLessons.length} уроков завершено · {courseTasksDone} из {TOTAL_COURSE_TASKS} заданий</p>
+          </div>
+          <Link to="/course" className="button button--ghost button--small">Продолжить курс</Link>
+        </div>
+        <ProgressBar value={courseTasksDone} max={TOTAL_COURSE_TASKS} label="Прогресс курса Python" />
+      </section>
+
+      <section className="progress-page__achievements" aria-labelledby="progress-achievements-title">
+        <h2 id="progress-achievements-title" className="section-title">Достижения</h2>
+        <div className="achievement-grid">
+          {[
+            { title: 'Первый шаг', description: 'Выполнено первое задание курса', unlocked: courseTasksDone >= 1, icon: '🌱' },
+            { title: 'Уверенный старт', description: 'Завершено 5 уроков Python', unlocked: lessonsDone >= 5, icon: '📘' },
+            { title: 'Знаток Python', description: 'Пройден весь курс', unlocked: coursePercent === 100, icon: '🐍' },
+            { title: 'Игрок', description: 'Завершена первая игра', unlocked: completedGames.length >= 1, icon: '🎮' },
+            { title: 'Мастер игр', description: 'Завершены все игры', unlocked: completedGames.length === TOTAL_GAMES, icon: '🏆' },
+            { title: 'Практика', description: 'Сыграно 10 партий', unlocked: gamesPlayed >= 10, icon: '⭐' },
+          ].map((achievement) => (
+            <article key={achievement.title} className={'achievement-card' + (achievement.unlocked ? ' achievement-card--unlocked' : '')}>
+              <span className="achievement-card__icon" aria-hidden="true">{achievement.icon}</span>
+              <div><h3>{achievement.title}</h3><p>{achievement.description}</p></div>
+              <span className="achievement-card__status">{achievement.unlocked ? 'Получено' : 'Закрыто'}</span>
+            </article>
+          ))}
+        </div>
+        <p className="progress-page__section-note">Сыграно партий: {gamesPlayed} · Побед: {gamesWon}. Достижения рассчитываются по сохранённому прогрессу.</p>
       </section>
 
       <section className="progress-page__games" aria-labelledby="progress-games-title">
