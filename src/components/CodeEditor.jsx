@@ -1,45 +1,40 @@
 import { useEffect, useMemo, useRef } from 'react';
-import CodeBlock from './CodeBlock';
+import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter';
+import python from 'react-syntax-highlighter/dist/esm/languages/prism/python';
+import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
+
+SyntaxHighlighter.registerLanguage('python', python);
 
 /**
- * Редактор кода с нумерацией строк и подсветкой строки с ошибкой.
- *
- * Сделан на обычном textarea: это надёжно работает без внешних
- * зависимостей, поддерживает вставку из буфера, автодополнение браузера
- * и доступен с клавиатуры.
- *
- * @param {string} value Текст кода.
- * @param {function} onChange Обработчик изменения.
- * @param {number} [errorLine] Номер строки с ошибкой — подсвечивается.
- * @param {string} [label] Подпись поля для скринридеров.
- * @param {boolean} [readOnly] Запрет редактирования.
+ * Редактор Python с подсветкой синтаксиса, нумерацией строк и горячими клавишами.
+ * Использует уже установленный Prism, поэтому не требует внешнего CDN.
  */
 export default function CodeEditor({
   value,
   onChange,
   errorLine = null,
-  label = 'Редактор кода',
+  label = 'Редактор Python',
   readOnly = false,
   minRows = 10,
   onRun,
 }) {
   const textareaRef = useRef(null);
+  const highlightRef = useRef(null);
   const gutterRef = useRef(null);
-
   const lines = useMemo(() => (typeof value === 'string' ? value : '').split('\n'), [value]);
 
-  // Прокрутка номера строк синхронна с прокруткой текста.
   useEffect(() => {
     const textarea = textareaRef.current;
+    const highlight = highlightRef.current;
     const gutter = gutterRef.current;
-
-    if (!textarea || !gutter) return undefined;
-
+    if (!textarea || !highlight || !gutter) return undefined;
     const sync = () => {
+      highlight.scrollTop = textarea.scrollTop;
+      highlight.scrollLeft = textarea.scrollLeft;
       gutter.scrollTop = textarea.scrollTop;
     };
-
     textarea.addEventListener('scroll', sync);
+    sync();
     return () => textarea.removeEventListener('scroll', sync);
   }, []);
 
@@ -48,7 +43,11 @@ export default function CodeEditor({
     const textarea = event.currentTarget;
     const { selectionStart, selectionEnd } = textarea;
     const current = textarea.value;
-    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); onRun?.(); return; }
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+      event.preventDefault();
+      onRun?.();
+      return;
+    }
     if (event.key === 'Tab') {
       event.preventDefault();
       const lineStart = current.lastIndexOf('\n', selectionStart - 1) + 1;
@@ -59,7 +58,10 @@ export default function CodeEditor({
         const remove = line.startsWith('  ') ? 2 : line.startsWith('\t') ? 1 : 0;
         if (!remove) return;
         onChange(current.slice(0, lineStart) + line.slice(remove) + current.slice(endLine));
-        requestAnimationFrame(() => { textarea.selectionStart = Math.max(lineStart, selectionStart - remove); textarea.selectionEnd = Math.max(lineStart, selectionEnd - remove); });
+        requestAnimationFrame(() => {
+          textarea.selectionStart = Math.max(lineStart, selectionStart - remove);
+          textarea.selectionEnd = Math.max(lineStart, selectionEnd - remove);
+        });
       } else {
         onChange(current.slice(0, selectionStart) + '  ' + current.slice(selectionEnd));
         requestAnimationFrame(() => { textarea.selectionStart = textarea.selectionEnd = selectionStart + 2; });
@@ -84,52 +86,50 @@ export default function CodeEditor({
     <div className={`code-editor ${errorLine ? 'code-editor--has-error' : ''}`.trim()}>
       <div className="code-editor__gutter" ref={gutterRef} aria-hidden="true">
         {lines.map((_, index) => (
-          <span
-            key={index}
-            className={`code-editor__line-number ${
-              errorLine === index + 1 ? 'code-editor__line-number--error' : ''
-            }`.trim()}
-          >
+          <span key={index} className={`code-editor__line-number ${errorLine === index + 1 ? 'code-editor__line-number--error' : ''}`.trim()}>
             {index + 1}
           </span>
         ))}
       </div>
-
-      <textarea
-        ref={textareaRef}
-        className="code-editor__textarea"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        onKeyDown={handleKeyDown}
-        readOnly={readOnly}
-        spellCheck={false}
-        autoCapitalize="off"
-        autoCorrect="off"
-        aria-label={label}
-        rows={minRows}
-      />
+      <div className="code-editor__input-wrap">
+        <div className="code-editor__highlight" ref={highlightRef} aria-hidden="true">
+          <SyntaxHighlighter
+            language="python"
+            style={oneDark}
+            customStyle={{ margin: 0, padding: 0, background: 'transparent', font: 'inherit', lineHeight: 'inherit', overflow: 'visible' }}
+            codeTagProps={{ style: { font: 'inherit', lineHeight: 'inherit', whiteSpace: 'pre' } }}
+            PreTag="pre"
+          >
+            {value || ' '}
+          </SyntaxHighlighter>
+        </div>
+        <textarea
+          ref={textareaRef}
+          className="code-editor__textarea"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          onKeyDown={handleKeyDown}
+          readOnly={readOnly}
+          spellCheck={false}
+          autoCapitalize="off"
+          autoCorrect="off"
+          aria-label={label}
+          rows={minRows}
+          wrap="off"
+        />
+      </div>
     </div>
   );
 }
 
-/**
- * Блок с кодом и кнопкой «Скопировать» — используется в подсказках курса.
- */
 export function CopyableCode({ code }) {
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-    } catch (error) {
-      // Буфер обмена может быть недоступен — молча игнорируем.
-    }
+    try { await navigator.clipboard.writeText(code); } catch { /* clipboard unavailable */ }
   };
-
   return (
     <div className="code-editor__preview">
-      <CodeBlock code={code} />
-      <button type="button" className="button button--ghost button--small" onClick={handleCopy}>
-        Скопировать
-      </button>
+      <SyntaxHighlighter language="python" style={oneDark}>{code}</SyntaxHighlighter>
+      <button type="button" className="button button--ghost button--small" onClick={handleCopy}>Скопировать</button>
     </div>
   );
 }
