@@ -64,7 +64,6 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/course" element={<CoursePage />} />
         <Route path="/sandbox" element={<SandboxPage />} />
-        <Route path="/sandbox" element={<SandboxPage />} />
         <Route path="/course/:slug" element={<CourseLessonPage />} />
         <Route path="/game/:slug" element={<GamePage />} />
         <Route
