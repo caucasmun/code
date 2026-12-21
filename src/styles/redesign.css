@@ -210,3 +210,11 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .code-editor, .code-editor__textarea, .code-editor__highlight, .code-editor__highlight * { font-size:16px !important; }
   .code-editor__highlight, .code-editor__textarea { line-height:1.6 !important; }
 }
+
+
+/* Center the hero headline to align it with the description and actions. */
+.hero-title {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
