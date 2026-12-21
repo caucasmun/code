@@ -322,7 +322,19 @@ export function loadCourseProgress() {
       ? entry.completedTasks.filter((id) => typeof id === 'string')
       : [];
 
-    course[userId] = { completedTasks: ids };
+    const rawStudy = entry.studyStats && typeof entry.studyStats === 'object' ? entry.studyStats : {};
+    const dailySeconds = {};
+    if (rawStudy.dailySeconds && typeof rawStudy.dailySeconds === 'object') {
+      Object.entries(rawStudy.dailySeconds).forEach(([day, seconds]) => {
+        if (/^\\d{4}-\\d{2}-\\d{2}$/.test(day) && Number.isFinite(seconds) && seconds >= 0) {
+          dailySeconds[day] = Math.floor(seconds);
+        }
+      });
+    }
+    const totalSeconds = Number.isFinite(rawStudy.totalSeconds) && rawStudy.totalSeconds >= 0
+      ? Math.floor(rawStudy.totalSeconds)
+      : Object.values(dailySeconds).reduce((sum, seconds) => sum + seconds, 0);
+    course[userId] = { completedTasks: ids, studyStats: { totalSeconds, dailySeconds } };
   });
 
   return { version: STORAGE_VERSION, course };
