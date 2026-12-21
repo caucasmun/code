@@ -56,9 +56,9 @@ export default function SnakeGame({ onWin, onLose, onScore }) {
         onScore?.(next.score);
       }
 
-      if (next.status === 'over') {
-        onScore?.(next.score);
-        if (!gameOverReported.current) { gameOverReported.current = true; onLose?.(); }
+      if (next.status === 'over' && !gameOverReported.current) {
+        gameOverReported.current = true;
+        onLose?.();
       }
     }, TICK_MS);
 
