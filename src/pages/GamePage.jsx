@@ -53,6 +53,10 @@ export default function GamePage() {
     }
   }, [dispatch, game, slug]);
 
+  const handleWin = useCallback(() => reportGameCompleted(true), [reportGameCompleted]);
+  const handleScore = useCallback((score) => reportScore(score), [reportScore]);
+  const handleLose = useCallback(() => reportGameCompleted(false), [reportGameCompleted]);
+
   if (!game) {
     return <Navigate to="/not-found" replace />;
   }
@@ -60,10 +64,6 @@ export default function GamePage() {
   const GameComponent = GAME_COMPONENTS[game.slug];
   const tasksDone = completedTaskIds.length;
   const tasksTotal = game.tasks.length;
-
-  const handleWin = useCallback(() => reportGameCompleted(true), [reportGameCompleted]);
-  const handleScore = useCallback((score) => reportScore(score), [reportScore]);
-  const handleLose = useCallback(() => reportGameCompleted(false), [reportGameCompleted]);
 
   return (
     <div className="game-page">
