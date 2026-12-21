@@ -166,7 +166,7 @@ export default function CourseLessonPage() {
             </button>
           )
         ) : (
-          <Link to="/games" className="button button--primary">
+          <Link to="/" className="button button--primary">
             Перейти к играм →
           </Link>
         )}
