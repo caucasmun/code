@@ -70,8 +70,7 @@ export default function GamePage() {
   };
 
   const handleLose = () => {
-    // Поражение от компьютера — прогресс не засчитывается,
-    // сообщение о поражении уже отображается на доске.
+    reportGameCompleted(false);
   };
 
   return (
