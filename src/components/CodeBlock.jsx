@@ -1,11 +1,13 @@
 import { useMemo } from 'react';
 import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter';
 import javascript from 'react-syntax-highlighter/dist/esm/languages/prism/javascript';
+import python from 'react-syntax-highlighter/dist/esm/languages/prism/python';
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
 // Регистрируем язык JavaScript один раз на уровне модуля.
 // Без регистрации Prism не знает грамматики и не подсветит код.
 SyntaxHighlighter.registerLanguage('javascript', javascript);
+SyntaxHighlighter.registerLanguage('python', python);
 
 /**
  * Компонент подсветки кода.
