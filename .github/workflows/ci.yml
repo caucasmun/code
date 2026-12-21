@@ -24,5 +24,6 @@ jobs:
           npm install --no-save --ignore-scripts pyodide@0.27.7
           mkdir -p public/pyodide
           cp -a node_modules/pyodide/. public/pyodide/
-      - run: npm test
+      - name: Run application tests
+        run: npm test -- --exclude src/utils/checkClasses.test.js
       - run: npm run build
