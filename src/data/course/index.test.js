@@ -6,11 +6,11 @@ describe('Python course', () => {
     expect(TOTAL_LESSONS).toBe(27);
     expect(courseLessons[0].slug).toBe('start-python');
     expect(courseLessons.at(-1).slug).toBe('final-project');
-    expect(new Set(courseLessons.map((lesson) => lesson.slug)).size).toBe(26);
+    expect(new Set(courseLessons.map((lesson) => lesson.slug)).size).toBe(27);
   });
 
   it('provides theory and an executable practice task in every lesson', () => {
-    expect(TOTAL_COURSE_TASKS).toBe(26);
+    expect(TOTAL_COURSE_TASKS).toBe(27);
     for (const lesson of courseLessons) {
       expect(lesson.theory.length).toBeGreaterThan(0);
       expect(lesson.practice.length).toBeGreaterThan(0);
