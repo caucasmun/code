@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import ProgressBar from '../components/ProgressBar';
@@ -10,6 +10,7 @@ import { calculateStudyStreak, formatStudyTime } from '../utils/studyStats';
  * Страница вводного курса: список уроков и общий прогресс.
  */
 export default function CoursePage() {
+  const [search, setSearch] = useState('');
   const completedTasks = useSelector((state) => state.course.completedTasks);
   const studyStats = useSelector((state) => state.course.studyStats);
   const user = useSelector((state) => state.auth.user);
@@ -37,6 +38,8 @@ export default function CoursePage() {
     return stats;
   }, [completedTasks]);
 
+  const normalizedSearch = search.trim().toLocaleLowerCase('ru');
+  const filteredLessons = courseLessons.filter((lesson) => !normalizedSearch || [lesson.title, lesson.subtitle, lesson.intro, ...lesson.topics].join(' ').toLocaleLowerCase('ru').includes(normalizedSearch));
   const doneTotal = completedTasks.length;
   const studyStreak = calculateStudyStreak(studyStats.dailySeconds);
   const percent = TOTAL_COURSE_TASKS
