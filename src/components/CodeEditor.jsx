@@ -3,9 +3,9 @@ import { basicSetup } from 'codemirror';
 import { python } from '@codemirror/lang-python';
 import { indentRange, indentWithTab } from '@codemirror/commands';
 
-import { keymap, Compartment, EditorState } from '@codemirror/state';
-import { Decoration, EditorView } from '@codemirror/view';
-import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language';
+import { Compartment, EditorState } from '@codemirror/state';
+import { Decoration, EditorView, keymap } from '@codemirror/view';
+import { syntaxHighlighting, defaultHighlightStyle, indentUnit } from '@codemirror/language';
 import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter';
 import pythonPrism from 'react-syntax-highlighter/dist/esm/languages/prism/python';
 import { oneDark as prismOneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
