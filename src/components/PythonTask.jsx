@@ -13,7 +13,7 @@ export default function PythonTask({ task, isCompleted = false, onSolved }) {
     const response = await runPython(code, { inputs });
     if (check && response.ok) {
       const expected = String(task.expectedOutput ?? '').trim();
-      const passed = (response.output || []).join('\\n').trim() === expected;
+      const passed = (response.output || []).join('\n').trim() === expected;
       setResult({ ...response, passed, expected });
       if (passed && !solved) { setSolved(true); onSolved?.(task.id); }
     } else setResult({ ...response, passed: false });
@@ -25,7 +25,7 @@ export default function PythonTask({ task, isCompleted = false, onSolved }) {
       <CodeEditor value={code} onChange={setCode} label={'Редактор Python: ' + task.title} />
       <label className="python-input-label">Данные для input() (каждое значение с новой строки)<textarea className="python-input" value={inputs} onChange={(event) => setInputs(event.target.value)} rows={2} /></label>
       <div className="practice__actions"><button type="button" className="button button--ghost" onClick={() => execute(false)} disabled={busy || isCompleted}>{busy ? 'Выполняем…' : 'Запустить'}</button><button type="button" className="button button--primary" onClick={() => execute(true)} disabled={busy || isCompleted}>Проверить</button>{isCompleted ? <span className="badge badge--success">Выполнено</span> : null}</div>
-      {result ? <div className={'feedback ' + (result.passed ? 'feedback--success' : result.ok ? 'feedback--idle' : 'feedback--error')} role="status" aria-live="polite"><p className="feedback__title">{result.passed ? 'Всё верно! 🎉' : result.ok ? 'Код выполнен' : 'Ошибка выполнения'}</p>{result.error ? <pre className="feedback__error-message">{result.error}</pre> : null}<p className="feedback__console-title">Вывод программы</p><pre className="feedback__console">{result.output?.join('\\n') || 'Нет вывода'}</pre>{result.ok && !result.passed && result.expected !== undefined ? <p>Ожидаемый вывод: <code>{result.expected || '(пусто)'}</code></p> : null}</div> : null}
+      {result ? <div className={'feedback ' + (result.passed ? 'feedback--success' : result.ok ? 'feedback--idle' : 'feedback--error')} role="status" aria-live="polite"><p className="feedback__title">{result.passed ? 'Всё верно! 🎉' : result.ok ? 'Код выполнен' : 'Ошибка выполнения'}</p>{result.error ? <pre className="feedback__error-message">{result.error}</pre> : null}<p className="feedback__console-title">Вывод программы</p><pre className="feedback__console">{result.output?.join('\n') || 'Нет вывода'}</pre>{result.ok && !result.passed && result.expected !== undefined ? <p>Ожидаемый вывод: <code>{result.expected || '(пусто)'}</code></p> : null}</div> : null}
     </div>
   </div>;
 }

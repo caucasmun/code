@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import CodeBlock from '../components/CodeBlock';
@@ -27,6 +27,8 @@ export default function CourseLessonPage() {
 
   const { canEdit, isTaskCompleted, lessonCompletedIds, storageWarning, toggleTaskCompletion } =
     useCourseProgress(slug);
+  const [guestCompleted, setGuestCompleted] = useState([]);
+  useEffect(() => setGuestCompleted([]), [slug]);
 
   useEffect(() => {
     document.title = lesson ? `${lesson.title} — Курс JavaScript` : 'Урок не найден — Код в игре';
@@ -50,7 +52,7 @@ export default function CourseLessonPage() {
 
   const nextLesson = getNextLesson(slug);
   const previousLesson = getPreviousLesson(slug);
-  const lessonDone = lessonCompletedIds.length;
+  const lessonDone = new Set([...lessonCompletedIds, ...guestCompleted]).size;
 
   return (
     <div className="course-page">
@@ -130,11 +132,11 @@ export default function CourseLessonPage() {
             language="python"
             key={`${lesson.slug}-${task.id}`}
             task={task}
-            isCompleted={isTaskCompleted(task.id)}
+            isCompleted={isTaskCompleted(task.id) || guestCompleted.includes(task.id)}
             onSolved={() => {
-              if (canEdit && !isTaskCompleted(task.id)) {
-                toggleTaskCompletion(task.id);
-              }
+              if (isTaskCompleted(task.id) || guestCompleted.includes(task.id)) return;
+              if (canEdit) toggleTaskCompletion(task.id);
+              else setGuestCompleted((current) => [...current, task.id]);
             }}
           />
         ))}

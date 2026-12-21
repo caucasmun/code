@@ -1,0 +1,28 @@
+name: Validate Python migration
+
+on:
+  push:
+    branches: [python-migration]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Prepare local Pyodide runtime
+        run: |
+          npm install --no-save --ignore-scripts pyodide@0.27.7
+          mkdir -p public/pyodide
+          cp -a node_modules/pyodide/. public/pyodide/
+      - run: npm test
+      - run: npm run build
