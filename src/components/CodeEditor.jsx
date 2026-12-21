@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react';
 import { basicSetup } from 'codemirror';
 import { python } from '@codemirror/lang-python';
 import { indentRange, indentWithTab } from '@codemirror/commands';
-import { bracketMatching, indentOnInput } from '@codemirror/language';
+
 import { keymap, Compartment, EditorState } from '@codemirror/state';
-import { Decoration, EditorView, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection } from '@codemirror/view';
+import { Decoration, EditorView } from '@codemirror/view';
 import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language';
 import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter';
 import pythonPrism from 'react-syntax-highlighter/dist/esm/languages/prism/python';
@@ -63,14 +63,8 @@ export default function CodeEditor({
       doc: typeof value === 'string' ? value : '',
       extensions: [
         basicSetup,
-        lineNumbers(),
-        highlightActiveLine(),
-        highlightActiveLineGutter(),
-        drawSelection(),
         python(),
         syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
-        bracketMatching(),
-        indentOnInput(),
         keymap.of([...runKeymap, indentWithTab]),
         EditorState.tabSize.of(4),
         editableCompartment.current.of(EditorView.editable.of(!readOnly)),
@@ -131,7 +125,7 @@ export default function CodeEditor({
           </button>
         </div>
       </div>
-      <div className={`code-editor ${errorLine ? 'code-editor--has-error' : ''}`.trim()} ref={hostRef} />
+      <div className={`code-editor ${errorLine ? 'code-editor--has-error' : ''}`.trim()} ref={hostRef} style={{ minHeight: `${Math.max(6, minRows) * 1.65 * 16 + 24}px` }} />
     </section>
   );
 }
