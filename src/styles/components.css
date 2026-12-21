@@ -1229,3 +1229,5 @@
   .code-editor-toolbar { min-height: 46px; }
   .code-editor-toolbar .button { min-height: 36px; }
 }
+
+.code-editor .cm-editor, .code-editor .cm-scroller, .code-editor .cm-content { min-height: inherit; }
