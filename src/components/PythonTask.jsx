@@ -1,0 +1,31 @@
+import { useState } from 'react';
+import CodeEditor from './CodeEditor';
+import { runPython } from '../utils/pythonRunner';
+export default function PythonTask({ task, isCompleted = false, onSolved }) {
+  const [code, setCode] = useState(task.starterCode || '');
+  const [inputs, setInputs] = useState(task.inputData || '');
+  const [result, setResult] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [solved, setSolved] = useState(false);
+  const execute = async (check = false) => {
+    setBusy(true);
+    setResult(null);
+    const response = await runPython(code, { inputs });
+    if (check && response.ok) {
+      const expected = String(task.expectedOutput ?? '').trim();
+      const passed = (response.output || []).join('\n').trim() === expected;
+      setResult({ ...response, passed, expected });
+      if (passed && !solved) { setSolved(true); onSolved?.(task.id); }
+    } else setResult({ ...response, passed: false });
+    setBusy(false);
+  };
+  return <div className="practice">
+    <div className="practice__description"><h4 className="practice__title">{task.title}</h4><p className="practice__text">{task.description}</p>{task.hint ? <p className="practice__criteria"><strong>Подсказка: </strong>{task.hint}</p> : null}</div>
+    <div className="practice__workspace">
+      <CodeEditor value={code} onChange={setCode} label={'Редактор Python: ' + task.title} />
+      <label className="python-input-label">Данные для input() (каждое значение с новой строки)<textarea className="python-input" value={inputs} onChange={(event) => setInputs(event.target.value)} rows={2} /></label>
+      <div className="practice__actions"><button type="button" className="button button--ghost" onClick={() => execute(false)} disabled={busy || isCompleted}>{busy ? 'Выполняем…' : 'Запустить'}</button><button type="button" className="button button--primary" onClick={() => execute(true)} disabled={busy || isCompleted}>Проверить</button>{isCompleted ? <span className="badge badge--success">Выполнено</span> : null}</div>
+      {result ? <div className={'feedback ' + (result.passed ? 'feedback--success' : result.ok ? 'feedback--idle' : 'feedback--error')} role="status" aria-live="polite"><p className="feedback__title">{result.passed ? 'Всё верно! 🎉' : result.ok ? 'Код выполнен' : 'Ошибка выполнения'}</p>{result.error ? <pre className="feedback__error-message">{result.error}</pre> : null}<p className="feedback__console-title">Вывод программы</p><pre className="feedback__console">{result.output?.join('\n') || 'Нет вывода'}</pre>{result.ok && !result.passed && result.expected !== undefined ? <p>Ожидаемый вывод: <code>{result.expected || '(пусто)'}</code></p> : null}</div> : null}
+    </div>
+  </div>;
+}

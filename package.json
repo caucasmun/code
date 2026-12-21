@@ -3,7 +3,7 @@
   "private": true,
   "version": "3.0.0",
   "type": "module",
-  "description": "Образовательный сайт «Код в игре»: изучение JavaScript через интерактивные мини-игры",
+  "description": "Образовательный сайт «Код в игре»: изучение Python через интерактивные мини-игры",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

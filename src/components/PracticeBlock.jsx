@@ -1,35 +1,14 @@
-import { useState } from 'react';
-import CodeTask from './CodeTask';
 import TextTask from './TextTask';
+import PythonTask from './PythonTask';
+import CodeTask from './CodeTask';
 
-/**
- * Блок практики: диспетчер между двумя типами заданий.
- *
- * - type: 'text' — текстовый тест с вариантами ответа (кнопки)
- * - type: 'code' (или отсутствует) — редактор кода с автопроверкой
- *
- * @param {object} task Задание.
- * @param {boolean} [isCompleted] Отмечено ли задание как выполненное.
- * @param {function} [onSolved] Вызывается, когда задание решено.
- */
-export default function PracticeBlock({ task, isCompleted = false, onSolved }) {
-  const isTextTask = task.type === 'text';
-
-  return (
-    <div className="practice-block">
-      {isTextTask ? (
-        <TextTask
-          task={task}
-          isCompleted={isCompleted}
-          onSolved={onSolved}
-        />
-      ) : (
-        <CodeTask
-          task={task}
-          isCompleted={isCompleted}
-          onSolved={onSolved}
-        />
-      )}
-    </div>
-  );
+export default function PracticeBlock({ task, isCompleted = false, onSolved, language = 'javascript' }) {
+  if (task.type === 'text') {
+    return <div className="practice-block"><TextTask task={task} isCompleted={isCompleted} onSolved={onSolved} /></div>;
+  }
+  return <div className="practice-block">
+    {language === 'python'
+      ? <PythonTask task={task} isCompleted={isCompleted} onSolved={onSolved} />
+      : <CodeTask task={task} isCompleted={isCompleted} onSolved={onSolved} />}
+  </div>;
 }

@@ -1053,3 +1053,13 @@
 
 .theme-toggle--dark { }
 
+
+
+/* Python console input */
+.python-input-label { display: flex; flex-direction: column; gap: 6px; margin: 14px 0; color: var(--text-muted); font-size: 13px; }
+.python-input { width: 100%; max-width: 100%; padding: 10px 12px; resize: vertical; color: var(--text); background: var(--bg-code); border: 1px solid var(--border); border-radius: var(--radius); font: 14px/1.5 var(--font-mono); }
+.feedback__console { max-width: 100%; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Wrappers used by practice blocks */
+.practice-block { min-width: 0; }
+.text-task { min-width: 0; }

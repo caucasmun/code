@@ -17,7 +17,7 @@ export default function HomePage() {
   const user = useSelector((state) => state.auth.user);
 
   useEffect(() => {
-    document.title = 'Код в игре — изучение JavaScript через игры';
+    document.title = 'Код в игре — изучение Python через игры';
   }, []);
 
   const handleSearch = (event) => {
@@ -36,11 +36,10 @@ export default function HomePage() {
     <div className="home">
       <section className="hero">
         <h1 className="hero-title">
-          Учите <span className="hero-title__accent">JavaScript</span>, играя
+          Учите <span className="hero-title__accent">Python</span>, играя
         </h1>
         <p className="hero__text">
-          JavaScript делает сайты живыми: считает корзину, показывает анимации и реагирует на клики.
-          Изучите его с нуля на практике — прямо в браузере, без установки программ.
+          Python помогает создавать программы, автоматизировать задачи и разрабатывать игры. Изучайте его с нуля и запускайте собственный код прямо в браузере.
         </p>
         <div className="hero__actions">
           <button
