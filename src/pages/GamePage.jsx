@@ -53,7 +53,7 @@ export default function GamePage() {
     }
   }, [dispatch, game, slug]);
 
-  const handleWin = useCallback(() => reportGameCompleted(true), [reportGameCompleted]);
+  const handleWin = useCallback((score) => reportGameCompleted(true, score), [reportGameCompleted]);
   const handleScore = useCallback((score) => reportScore(score), [reportScore]);
   const handleLose = useCallback(() => reportGameCompleted(false), [reportGameCompleted]);
 
