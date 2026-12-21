@@ -216,3 +216,78 @@ a, button { -webkit-tap-highlight-color: transparent; }
   }
   .hero { padding: 27px 18px; }
 }
+
+
+/* Compact account control in the desktop navigation. */
+.layout__profile-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 3px 10px 3px 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: border-color .18s ease, background .18s ease;
+}
+.layout__profile-link:hover {
+  border-color: var(--accent-border);
+  background: var(--bg-surface-hover);
+  color: var(--accent);
+}
+.layout__avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 50%;
+  background: var(--accent-light);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.layout__profile-label { font-size: 12px; font-weight: 700; }
+
+@media (max-width: 860px) {
+  .layout__profile-link {
+    align-self: flex-start;
+    min-height: 44px;
+    margin: 4px 0;
+    padding-right: 14px;
+  }
+}
+
+/* Keep the complete hero headline visible on narrow phones. */
+@media (max-width: 600px) {
+  .hero-title {
+    width: 100%;
+    max-width: 100%;
+    font-size: clamp(1.55rem, 7.2vw, 2.2rem);
+    line-height: 1.16;
+    letter-spacing: -.045em;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: normal;
+    word-break: normal;
+    text-wrap: balance;
+  }
+  .hero-title__accent { white-space: nowrap; }
+}
+
+/* iOS Safari zooms focused fields smaller than 16px. Keep editor and
+   form controls at 16px on phones so typing does not zoom the page. */
+@media (max-width: 860px) {
+  input, select, textarea,
+  .field__input, .python-input,
+  .code-editor, .code-editor__textarea,
+  .code-editor__highlight, .code-editor__highlight * {
+    font-size: 16px !important;
+  }
+  .code-editor__highlight,
+  .code-editor__textarea {
+    line-height: 1.6 !important;
+  }
+}
