@@ -6,7 +6,6 @@ import { bracketMatching, indentOnInput } from '@codemirror/language';
 import { keymap, Compartment, EditorState } from '@codemirror/state';
 import { Decoration, EditorView, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection } from '@codemirror/view';
 import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language';
-import { oneDark } from '@codemirror/theme-one-dark';
 import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter';
 import pythonPrism from 'react-syntax-highlighter/dist/esm/languages/prism/python';
 import { oneDark as prismOneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
@@ -50,12 +49,15 @@ export default function CodeEditor({
   const hostRef = useRef(null);
   const viewRef = useRef(null);
   const errorCompartment = useRef(new Compartment());
+  const editableCompartment = useRef(new Compartment());
+  const onRunRef = useRef(onRun);
+  onRunRef.current = onRun;
 
   useEffect(() => {
     if (!hostRef.current) return undefined;
     const runKeymap = onRun ? [{
       key: 'Mod-Enter',
-      run: () => { onRun(); return true; },
+      run: () => { onRunRef.current?.(); return true; },
     }] : [];
     const state = EditorState.create({
       doc: typeof value === 'string' ? value : '',
@@ -71,7 +73,7 @@ export default function CodeEditor({
         indentOnInput(),
         keymap.of([...runKeymap, indentWithTab]),
         EditorState.tabSize.of(4),
-        EditorView.editable.of(!readOnly),
+        editableCompartment.current.of(EditorView.editable.of(!readOnly)),
         EditorView.lineWrapping,
         editorTheme,
         darkEditorTheme,
@@ -109,7 +111,7 @@ export default function CodeEditor({
   useEffect(() => {
     const view = viewRef.current;
     if (!view) return;
-    view.dispatch({ effects: EditorView.editable.of(!readOnly) });
+    view.dispatch({ effects: editableCompartment.current.reconfigure(EditorView.editable.of(!readOnly)) });
   }, [readOnly]);
 
   const formatCode = () => {
