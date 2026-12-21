@@ -1063,3 +1063,15 @@
 /* Wrappers used by practice blocks */
 .practice-block { min-width: 0; }
 .text-task { min-width: 0; }
+
+
+.python-editor-shortcut { margin: 8px 0 0; color: var(--text-muted); font-size: 12px; }
+.python-console-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.python-console-heading .feedback__console-title { margin: 0; }
+.code-editor { min-width: 0; max-width: 100%; }
+.code-editor__textarea { min-width: 0; max-width: 100%; tab-size: 2; }
+@media (max-width: 640px) {
+  .python-console-heading { align-items: flex-start; }
+  .python-console-heading .button { min-height: 34px; }
+  .python-input { font-size: 16px; }
+}

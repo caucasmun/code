@@ -31,9 +31,9 @@ export default function useGameProgress(slug) {
 
   /** Отмечает игру как пройденную (после реального игрового события). */
   const reportGameCompleted = useCallback(
-    (won = true) => {
+    (won = true, bestScore = 0) => {
       if (!canEdit) return;
-      dispatch(markGameCompleted({ userId, slug, progress, won }));
+      dispatch(markGameCompleted({ userId, slug, progress, won, bestScore }));
     },
     [dispatch, canEdit, userId, slug, progress],
   );

@@ -33,12 +33,13 @@ function createStartState() {
  * Поле рисуется сеткой элементов: так не нужен Canvas,
  * а логика движения остаётся в utils/gameLogic/snakeLogic.js.
  */
-export default function SnakeGame({ onWin, onScore }) {
+export default function SnakeGame({ onWin, onLose, onScore }) {
   const [state, setState] = useState(createStartState);
 
   // Актуальное состояние читаем внутри игрового таймера,
   // чтобы не пересоздавать интервал на каждом шаге.
   const stateRef = useRef(state);
+  const gameOverReported = useRef(false);
   stateRef.current = state;
 
   // Игровой цикл: пока статус «running», поле обновляется с заданной задержкой.
@@ -55,13 +56,14 @@ export default function SnakeGame({ onWin, onScore }) {
         onScore?.(next.score);
       }
 
-      if (next.status === 'over') {
-        onScore?.(next.score);
+      if (next.status === 'over' && !gameOverReported.current) {
+        gameOverReported.current = true;
+        onLose?.();
       }
     }, TICK_MS);
 
     return () => clearInterval(timer);
-  }, [state.status, onScore]);
+  }, [state.status, onScore, onLose]);
 
   // Управление стрелками и WASD.
   useEffect(() => {
@@ -105,6 +107,7 @@ export default function SnakeGame({ onWin, onScore }) {
   };
 
   const handleRestart = () => {
+    gameOverReported.current = false;
     setState(createStartState());
   };
 

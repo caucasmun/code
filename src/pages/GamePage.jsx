@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { setCurrentGame } from '../features/games/gamesSlice';
@@ -53,6 +53,10 @@ export default function GamePage() {
     }
   }, [dispatch, game, slug]);
 
+  const handleWin = useCallback((score) => reportGameCompleted(true, score), [reportGameCompleted]);
+  const handleScore = useCallback((score) => reportScore(score), [reportScore]);
+  const handleLose = useCallback(() => reportGameCompleted(false), [reportGameCompleted]);
+
   if (!game) {
     return <Navigate to="/not-found" replace />;
   }
@@ -60,19 +64,6 @@ export default function GamePage() {
   const GameComponent = GAME_COMPONENTS[game.slug];
   const tasksDone = completedTaskIds.length;
   const tasksTotal = game.tasks.length;
-
-  const handleWin = () => {
-    reportGameCompleted(true);
-  };
-
-  const handleScore = (score) => {
-    reportScore(score);
-  };
-
-  const handleLose = () => {
-    // Поражение от компьютера — прогресс не засчитывается,
-    // сообщение о поражении уже отображается на доске.
-  };
 
   return (
     <div className="game-page">
