@@ -326,7 +326,7 @@ export function loadCourseProgress() {
     const dailySeconds = {};
     if (rawStudy.dailySeconds && typeof rawStudy.dailySeconds === 'object') {
       Object.entries(rawStudy.dailySeconds).forEach(([day, seconds]) => {
-        if (/^\\d{4}-\\d{2}-\\d{2}$/.test(day) && Number.isFinite(seconds) && seconds >= 0) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(seconds) && seconds >= 0) {
           dailySeconds[day] = Math.floor(seconds);
         }
       });
