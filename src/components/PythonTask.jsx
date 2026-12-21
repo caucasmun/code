@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import CodeEditor from './CodeEditor';
 import { runPython } from '../utils/pythonRunner';
-function readDraft(taskId, fallback) {
-  try { return window.localStorage.getItem('python-draft:' + taskId + ':' + (task.title || '')) ?? fallback; }
+function readDraft(draftKey, fallback) {
+  try { return window.localStorage.getItem(draftKey) ?? fallback; }
   catch { return fallback; }
 }
 
 export default function PythonTask({ task, isCompleted = false, onSolved }) {
-  const [code, setCode] = useState(() => readDraft(task.id, task.starterCode || ''));
+  const draftKey = draftKey;
+  const [code, setCode] = useState(() => readDraft(draftKey, task.starterCode || ''));
   const [inputs, setInputs] = useState(task.inputData || '');
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -18,7 +19,7 @@ export default function PythonTask({ task, isCompleted = false, onSolved }) {
   };
   const clearDraft = () => {
     setCode(task.starterCode || '');
-    try { window.localStorage.removeItem('python-draft:' + task.id); } catch { /* ignore storage errors */ }
+    try { window.localStorage.removeItem(draftKey); } catch { /* ignore storage errors */ }
   };
   const execute = async (check = false) => {
     if (busy) return;
