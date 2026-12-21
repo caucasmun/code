@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { basicSetup } from 'codemirror';
 import { python } from '@codemirror/lang-python';
-import { indentRange, indentWithTab } from '@codemirror/commands';
+import { indentSelection, indentWithTab } from '@codemirror/commands';
 
 import { Compartment, EditorState } from '@codemirror/state';
 import { Decoration, EditorView, keymap } from '@codemirror/view';
@@ -112,7 +112,10 @@ export default function CodeEditor({
   const formatCode = () => {
     const view = viewRef.current;
     if (!view || readOnly) return;
-    indentRange(view, 0, view.state.doc.length);
+    const end = view.state.doc.length;
+    view.dispatch({ selection: { anchor: 0, head: end } });
+    indentSelection(view);
+    view.dispatch({ selection: { anchor: view.state.doc.length } });
     view.focus();
   };
 
