@@ -16,6 +16,7 @@ function createWorker() {
     runNext();
   };
   instance.onerror = (event) => {
+    if (worker !== instance) return;
     const current = activeRun;
     if (current) {
       clearTimeout(current.timer);
