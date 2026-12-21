@@ -107,9 +107,9 @@ export const markGameCompleted = ({ userId, slug, progress, won }) => (dispatch)
   const game = getGameBySlug(slug);
   if (!game) return;
 
-  const completedGames = progress.completedGames.includes(slug)
-    ? progress.completedGames
-    : [...progress.completedGames, slug];
+  const completedGames = won && !progress.completedGames.includes(slug)
+    ? [...progress.completedGames, slug]
+    : progress.completedGames;
 
   const previousStats = progress.stats[slug] || { gamesPlayed: 0, gamesWon: 0, bestScore: 0 };
   const stats = {
