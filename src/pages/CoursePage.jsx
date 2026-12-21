@@ -106,8 +106,14 @@ export default function CoursePage() {
         {!user ? <p className="course-page__summary-note">Войдите в аккаунт, чтобы сохранять время обучения и серию занятий.</p> : null}
       </section>
 
-      <ol className="course-list">
-        {courseLessons.map((lesson) => {
+      <section className="course-search" aria-label="Поиск по урокам">
+        <label htmlFor="course-search-input">Найти урок или тему</label>
+        <input id="course-search-input" type="search" className="field__input" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Например, циклы, функции, списки..." />
+        <p>{filteredLessons.length} из {courseLessons.length} уроков</p>
+      </section>
+
+      {filteredLessons.length ? <ol className="course-list">
+        {filteredLessons.map((lesson) => {
           const stat = lessonStats[lesson.slug];
 
           return (
@@ -145,7 +151,7 @@ export default function CoursePage() {
             </li>
           );
         })}
-      </ol>
+      </ol> : <p className="alert alert--info">Ничего не найдено. Попробуйте изменить запрос.</p>}
     </div>
   );
 }
