@@ -67,6 +67,7 @@ export default function CodeEditor({
         syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
         keymap.of([...runKeymap, indentWithTab]),
         EditorState.tabSize.of(4),
+        indentUnit.of('    '),
         editableCompartment.current.of(EditorView.editable.of(!readOnly)),
         EditorView.lineWrapping,
         editorTheme,
