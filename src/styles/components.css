@@ -1155,3 +1155,77 @@
 .code-editor__textarea:focus {
   outline: none;
 }
+
+
+/* CodeMirror 6 — Python editor */
+.code-editor-shell {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--bg-code);
+}
+.code-editor-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+  padding: 5px 10px 5px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+.code-editor-toolbar__language {
+  color: var(--text-muted);
+  font: 600 12px/1 var(--font-mono);
+  letter-spacing: .02em;
+}
+.code-editor-toolbar__actions { display: flex; gap: 6px; }
+.code-editor {
+  display: block;
+  max-height: 460px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg-code);
+  font: 14px/1.65 var(--font-mono);
+}
+.code-editor .cm-editor {
+  min-height: 220px;
+  max-height: 460px;
+  color: var(--text);
+  background: var(--bg-code);
+  outline: none;
+}
+.code-editor .cm-editor.cm-focused { outline: none; }
+.code-editor .cm-scroller {
+  min-height: 220px;
+  max-height: 460px;
+  overflow: auto;
+  font: inherit;
+  overscroll-behavior: contain;
+}
+.code-editor .cm-content { min-height: 220px; }
+.code-editor--has-error { box-shadow: inset 0 0 0 1px var(--danger); }
+.python-error-explanation {
+  padding: 12px 14px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+  color: var(--text);
+  font-size: 14px;
+}
+.python-error-explanation > p { margin: 0 0 6px; }
+.python-error-explanation__title { color: var(--danger); font-weight: 750; }
+.python-error-explanation__hint { color: var(--text-muted); }
+.python-error-explanation details { margin-top: 8px; color: var(--text-muted); font-size: 12px; }
+.python-error-explanation summary { cursor: pointer; }
+.python-error-explanation pre { max-width: 100%; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 860px) {
+  .code-editor { font-size: 16px; }
+  .code-editor .cm-editor, .code-editor .cm-scroller { font-size: 16px; }
+  .code-editor .cm-content { padding-top: 14px; padding-bottom: 14px; }
+  .code-editor .cm-scroller { touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; }
+  .code-editor-toolbar { min-height: 46px; }
+  .code-editor-toolbar .button { min-height: 36px; }
+}
