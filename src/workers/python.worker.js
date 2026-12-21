@@ -35,21 +35,58 @@ async function executePython(pyodide, id, source) {
   const bootstrap = `
 import ast as _ast
 
+_tree = _ast.parse(${escapedSource})
+_async_names = set()
+
+def _calls_input_or_async(function_node):
+    for _child in _ast.walk(function_node):
+        if isinstance(_child, _ast.Call) and isinstance(_child.func, _ast.Name):
+            if _child.func.id == "input" or _child.func.id in _async_names:
+                return True
+    return False
+
+_changed = True
+while _changed:
+    _changed = False
+    for _node in _ast.walk(_tree):
+        if isinstance(_node, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and _node.name not in _async_names:
+            if _calls_input_or_async(_node):
+                _async_names.add(_node.name)
+                _changed = True
+
 class _InputAwaitTransformer(_ast.NodeTransformer):
+    def visit_FunctionDef(self, node):
+        self.generic_visit(node)
+        if node.name in _async_names:
+            return _ast.copy_location(
+                _ast.AsyncFunctionDef(
+                    name=node.name,
+                    args=node.args,
+                    body=node.body,
+                    decorator_list=node.decorator_list,
+                    returns=node.returns,
+                    type_comment=node.type_comment,
+                    **({"type_params": node.type_params} if hasattr(node, "type_params") else {}),
+                ),
+                node,
+            )
+        return node
+
+    def visit_Await(self, node):
+        self.generic_visit(node)
+        if isinstance(node.value, _ast.Await):
+            node.value = node.value.value
+        return node
+
     def visit_Call(self, node):
         self.generic_visit(node)
         if isinstance(node.func, _ast.Name) and node.func.id == "input":
-            replacement = _ast.Await(
-                value=_ast.Call(
-                    func=_ast.Name(id="_request_input", ctx=_ast.Load()),
-                    args=node.args,
-                    keywords=node.keywords,
-                )
-            )
-            return _ast.copy_location(replacement, node)
+            node.func = _ast.Name(id="_request_input", ctx=_ast.Load())
+            return _ast.copy_location(_ast.Await(value=node), node)
+        if isinstance(node.func, _ast.Name) and node.func.id in _async_names:
+            return _ast.copy_location(_ast.Await(value=node), node)
         return node
 
-_tree = _ast.parse(${escapedSource})
 _tree = _InputAwaitTransformer().visit(_tree)
 _ast.fix_missing_locations(_tree)
 _compiled = compile(_tree, "<user-code>", "exec", flags=_ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
