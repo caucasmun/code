@@ -115,7 +115,7 @@ export default function CourseLessonPage() {
               {block.title}
             </h3>
             <p className="course-block__text">{block.text}</p>
-            {block.code ? <CodeBlock code={block.code} /> : null}
+            {block.code ? <CodeBlock code={block.code} language="python" /> : null}
           </article>
         ))}
       </section>
