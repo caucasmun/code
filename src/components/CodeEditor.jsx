@@ -21,6 +21,7 @@ export default function CodeEditor({
   label = 'Редактор кода',
   readOnly = false,
   minRows = 10,
+  onRun,
 }) {
   const textareaRef = useRef(null);
   const gutterRef = useRef(null);
@@ -43,22 +44,40 @@ export default function CodeEditor({
   }, []);
 
   const handleKeyDown = (event) => {
-    // Tab должен вставлять отступ, а не уводить фокус из редактора.
-    if (event.key !== 'Tab' || readOnly) return;
-
-    event.preventDefault();
-
-    const textarea = event.target;
+    if (readOnly) return;
+    const textarea = event.currentTarget;
     const { selectionStart, selectionEnd } = textarea;
     const current = textarea.value;
-
-    const next = `${current.slice(0, selectionStart)}  ${current.slice(selectionEnd)}`;
-
-    onChange(next);
-    requestAnimationFrame(() => {
-      textarea.selectionStart = selectionStart + 2;
-      textarea.selectionEnd = selectionStart + 2;
-    });
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); onRun?.(); return; }
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      const lineStart = current.lastIndexOf('\n', selectionStart - 1) + 1;
+      if (event.shiftKey) {
+        const lineEnd = current.indexOf('\n', selectionStart);
+        const endLine = lineEnd === -1 ? current.length : lineEnd;
+        const line = current.slice(lineStart, endLine);
+        const remove = line.startsWith('  ') ? 2 : line.startsWith('\t') ? 1 : 0;
+        if (!remove) return;
+        onChange(current.slice(0, lineStart) + line.slice(remove) + current.slice(endLine));
+        requestAnimationFrame(() => { textarea.selectionStart = Math.max(lineStart, selectionStart - remove); textarea.selectionEnd = Math.max(lineStart, selectionEnd - remove); });
+      } else {
+        onChange(current.slice(0, selectionStart) + '  ' + current.slice(selectionEnd));
+        requestAnimationFrame(() => { textarea.selectionStart = textarea.selectionEnd = selectionStart + 2; });
+      }
+      return;
+    }
+    if (event.key === 'Enter' && selectionStart === selectionEnd) {
+      const lineStart = current.lastIndexOf('\n', selectionStart - 1) + 1;
+      const beforeCursor = current.slice(lineStart, selectionStart);
+      const indent = (beforeCursor.match(/^\s*/) || [''])[0];
+      const extraIndent = /:\s*$/.test(beforeCursor) ? '  ' : '';
+      if (indent || extraIndent) {
+        event.preventDefault();
+        const insertion = '\n' + indent + extraIndent;
+        onChange(current.slice(0, selectionStart) + insertion + current.slice(selectionEnd));
+        requestAnimationFrame(() => { textarea.selectionStart = textarea.selectionEnd = selectionStart + insertion.length; });
+      }
+    }
   };
 
   return (
