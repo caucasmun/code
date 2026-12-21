@@ -5,6 +5,7 @@ import CodeBlock from '../components/CodeBlock';
 import PracticeBlock from '../components/PracticeBlock';
 import ProgressBar from '../components/ProgressBar';
 import useCourseProgress from '../hooks/useCourseProgress';
+import useStudyTracker from '../hooks/useStudyTracker';
 import {
   courseLessons,
   getLessonBySlug,
@@ -22,6 +23,7 @@ import {
  */
 export default function CourseLessonPage() {
   const { slug } = useParams();
+  useStudyTracker();
   const lesson = getLessonBySlug(slug);
   const user = useSelector((state) => state.auth.user);
 

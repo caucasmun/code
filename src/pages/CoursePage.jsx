@@ -3,12 +3,17 @@ import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import ProgressBar from '../components/ProgressBar';
 import { courseLessons, TOTAL_COURSE_TASKS, TOTAL_LESSONS } from '../data/course';
+import useStudyTracker from '../hooks/useStudyTracker';
+import { calculateStudyStreak, formatStudyTime } from '../utils/studyStats';
 
 /**
  * Страница вводного курса: список уроков и общий прогресс.
  */
 export default function CoursePage() {
   const completedTasks = useSelector((state) => state.course.completedTasks);
+  const studyStats = useSelector((state) => state.course.studyStats);
+  const user = useSelector((state) => state.auth.user);
+  useStudyTracker();
 
   useEffect(() => {
     document.title = 'Курс Python — Код в игре';
@@ -33,6 +38,7 @@ export default function CoursePage() {
   }, [completedTasks]);
 
   const doneTotal = completedTasks.length;
+  const studyStreak = calculateStudyStreak(studyStats.dailySeconds);
   const percent = TOTAL_COURSE_TASKS
     ? Math.round((doneTotal / TOTAL_COURSE_TASKS) * 100)
     : 0;
@@ -90,6 +96,11 @@ export default function CoursePage() {
       <section className="course-page__summary" aria-label="Прогресс курса">
         <ProgressBar value={doneTotal} max={TOTAL_COURSE_TASKS} label="Решено заданий" />
         <p className="course-page__summary-note">Общий процент: {percent}%</p>
+        <div className="course-study-summary" aria-label="Статистика обучения">
+          <div><strong>{formatStudyTime(studyStats.totalSeconds)}</strong><span>Время обучения</span></div>
+          <div><strong>{studyStreak} {studyStreak === 1 ? 'день' : studyStreak >= 2 && studyStreak <= 4 ? 'дня' : 'дней'}</strong><span>Текущая серия</span></div>
+        </div>
+        {!user ? <p className="course-page__summary-note">Войдите в аккаунт, чтобы сохранять время обучения и серию занятий.</p> : null}
       </section>
 
       <ol className="course-list">

@@ -14,6 +14,7 @@ export default function useCourseProgress(lessonSlug) {
   const dispatch = useDispatch();
   const user = useSelector((state) => state.auth.user);
   const completedTasks = useSelector((state) => state.course.completedTasks);
+  const studyStats = useSelector((state) => state.course.studyStats);
   const storageWarning = useSelector((state) => state.course.storageWarning);
 
   const userId = user ? user.id : null;
@@ -23,9 +24,9 @@ export default function useCourseProgress(lessonSlug) {
   const toggleTaskCompletion = useCallback(
     (taskId) => {
       if (!canEdit) return;
-      dispatch(toggleCourseTask({ userId, taskId: `${lessonSlug}/${taskId}`, completedTasks }));
+      dispatch(toggleCourseTask({ userId, taskId: `${lessonSlug}/${taskId}`, completedTasks, studyStats }));
     },
-    [dispatch, canEdit, userId, lessonSlug, completedTasks],
+    [dispatch, canEdit, userId, lessonSlug, completedTasks, studyStats],
   );
 
   /** Проверяет, выполнено ли задание урока. */

@@ -3,6 +3,7 @@ import { loadCourseProgress, saveCourseProgress } from '../../utils/storage';
 
 const initialState = {
   completedTasks: [],
+  studyStats: { totalSeconds: 0, dailySeconds: {} },
   loading: false,
   error: null,
   storageWarning: null,
@@ -21,8 +22,11 @@ const courseSlice = createSlice({
   reducers: {
     /** Прогресс курса загружен из хранилища. */
     courseProgressLoaded(state, action) {
-      const completedTasks = Array.isArray(action.payload) ? action.payload : [];
-      state.completedTasks = completedTasks;
+      const payload = Array.isArray(action.payload) ? { completedTasks: action.payload } : (action.payload || {});
+      state.completedTasks = Array.isArray(payload.completedTasks) ? payload.completedTasks : [];
+      state.studyStats = payload.studyStats && typeof payload.studyStats === 'object'
+        ? payload.studyStats
+        : { totalSeconds: 0, dailySeconds: {} };
       state.loading = false;
       state.error = null;
     },
@@ -40,7 +44,7 @@ const courseSlice = createSlice({
 
     /** Прогресс курса очищен (выход из аккаунта). */
     courseProgressReset() {
-      return { completedTasks: [], loading: false, error: null, storageWarning: null };
+      return { completedTasks: [], studyStats: { totalSeconds: 0, dailySeconds: {} }, loading: false, error: null, storageWarning: null };
     },
   },
 });
@@ -54,13 +58,13 @@ export const { courseProgressLoaded, courseProgressError, courseStorageWarningSe
  */
 export const loadCourseUserProgress = (userId) => (dispatch) => {
   if (!userId) {
-    dispatch(courseProgressLoaded([]));
+    dispatch(courseProgressLoaded({ completedTasks: [], studyStats: { totalSeconds: 0, dailySeconds: {} } }));
     return;
   }
 
   try {
     const { course } = loadCourseProgress();
-    dispatch(courseProgressLoaded(course[userId] ? course[userId].completedTasks : []));
+    dispatch(courseProgressLoaded(course[userId] || { completedTasks: [], studyStats: { totalSeconds: 0, dailySeconds: {} } }));
   } catch (error) {
     console.error('[course] не удалось загрузить прогресс', error);
     dispatch(courseProgressError('Не удалось загрузить сохранённый прогресс курса'));
@@ -71,12 +75,12 @@ export const loadCourseUserProgress = (userId) => (dispatch) => {
  * Сохраняет прогресс курса пользователя.
  * Данные других пользователей не затрагиваются.
  */
-export const persistCourseProgress = (userId, completedTasks) => (dispatch) => {
+export const persistCourseProgress = (userId, completedTasks, studyStats = { totalSeconds: 0, dailySeconds: {} }) => (dispatch) => {
   if (!userId) return false;
 
   try {
     const { course } = loadCourseProgress();
-    const saved = saveCourseProgress({ ...course, [userId]: { completedTasks } });
+    const saved = saveCourseProgress({ ...course, [userId]: { completedTasks, studyStats } });
 
     if (!saved) {
       dispatch(
@@ -98,15 +102,34 @@ export const persistCourseProgress = (userId, completedTasks) => (dispatch) => {
  * Отмечает задание курса выполненным или снимает отметку.
  * Задание считается выполненным только после успешной проверки кода.
  */
-export const toggleCourseTask = ({ userId, taskId, completedTasks }) => (dispatch) => {
+export const toggleCourseTask = ({ userId, taskId, completedTasks, studyStats }) => (dispatch) => {
   const isDone = completedTasks.includes(taskId);
 
   const nextTasks = isDone
     ? completedTasks.filter((id) => id !== taskId)
     : [...completedTasks, taskId];
 
-  dispatch(courseProgressLoaded(nextTasks));
-  dispatch(persistCourseProgress(userId, nextTasks));
+  dispatch(courseProgressLoaded({ completedTasks: nextTasks, studyStats }));
+  dispatch(persistCourseProgress(userId, nextTasks, studyStats));
+};
+
+/**
+ * Добавляет только реально прошедшее время активной работы с курсом.
+ * Дата передаётся в локальном формате YYYY-MM-DD.
+ */
+export const recordStudyTime = ({ userId, seconds = 15, day, completedTasks, studyStats }) => (dispatch) => {
+  if (!userId || !Number.isFinite(seconds) || seconds <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(day || '')) return;
+  const previous = studyStats || { totalSeconds: 0, dailySeconds: {} };
+  const safeSeconds = Math.floor(seconds);
+  const nextStats = {
+    totalSeconds: (previous.totalSeconds || 0) + safeSeconds,
+    dailySeconds: {
+      ...(previous.dailySeconds || {}),
+      [day]: ((previous.dailySeconds || {})[day] || 0) + safeSeconds,
+    },
+  };
+  dispatch(courseProgressLoaded({ completedTasks: completedTasks || [], studyStats: nextStats }));
+  dispatch(persistCourseProgress(userId, completedTasks || [], nextStats));
 };
 
 /** Селектор: количество выполненных заданий курса. */
