@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import ProgressBar from '../components/ProgressBar';
-import { courseLessons, TOTAL_COURSE_TASKS, TOTAL_LESSONS } from '../data/course';
+import { courseLessons, getCourseTaskIds, TOTAL_COURSE_TASKS, TOTAL_LESSONS } from '../data/course';
 import useStudyTracker from '../hooks/useStudyTracker';
 import { calculateStudyStreak, formatStudyTime } from '../utils/studyStats';
 
@@ -14,6 +14,8 @@ export default function CoursePage() {
   const completedTasks = useSelector((state) => state.course.completedTasks);
   const studyStats = useSelector((state) => state.course.studyStats);
   const user = useSelector((state) => state.auth.user);
+  const validTaskIds = useMemo(() => new Set(getCourseTaskIds()), []);
+  const currentCompletedTasks = useMemo(() => completedTasks.filter((id) => validTaskIds.has(id)), [completedTasks, validTaskIds]);
   useStudyTracker();
 
   useEffect(() => {
@@ -26,7 +28,7 @@ export default function CoursePage() {
 
     courseLessons.forEach((lesson) => {
       const prefix = `${lesson.slug}/`;
-      const done = completedTasks.filter((id) => id.startsWith(prefix)).length;
+      const done = currentCompletedTasks.filter((id) => id.startsWith(prefix)).length;
 
       stats[lesson.slug] = {
         done,
@@ -36,11 +38,11 @@ export default function CoursePage() {
     });
 
     return stats;
-  }, [completedTasks]);
+  }, [currentCompletedTasks]);
 
   const normalizedSearch = search.trim().toLocaleLowerCase('ru');
   const filteredLessons = courseLessons.filter((lesson) => !normalizedSearch || [lesson.title, lesson.subtitle, lesson.intro, ...lesson.topics].join(' ').toLocaleLowerCase('ru').includes(normalizedSearch));
-  const doneTotal = completedTasks.length;
+  const doneTotal = currentCompletedTasks.length;
   const studyStreak = calculateStudyStreak(studyStats.dailySeconds);
   const percent = TOTAL_COURSE_TASKS
     ? Math.round((doneTotal / TOTAL_COURSE_TASKS) * 100)

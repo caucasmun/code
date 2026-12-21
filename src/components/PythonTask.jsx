@@ -15,6 +15,10 @@ export default function PythonTask({ task, isCompleted = false, onSolved }) {
   const [busy, setBusy] = useState(false);
   const [runStatus, setRunStatus] = useState('idle');
   const [solved, setSolved] = useState(false);
+  const [hintIndex, setHintIndex] = useState(0);
+  const hints = Array.isArray(task.hints) && task.hints.length
+    ? task.hints
+    : task.hint ? [task.hint] : [];
   const errorLine = result?.error?.match(/line (\d+)/i)?.[1];
   const runLabel = runStatus === 'loading' ? 'Загружаем Python…' : 'Выполняем…';
 
@@ -46,7 +50,8 @@ export default function PythonTask({ task, isCompleted = false, onSolved }) {
 
     if (check && response.ok) {
       const expected = String(task.expectedOutput ?? '').trim();
-      const passed = (response.output || []).join('\n').trim() === expected;
+      const actual = (response.output || []).join('\n').trim();
+      const passed = actual === expected;
       setResult({ ...response, passed, expected });
       if (passed && !solved) {
         setSolved(true);
@@ -61,7 +66,18 @@ export default function PythonTask({ task, isCompleted = false, onSolved }) {
     <div className="practice__description">
       <h4 className="practice__title">{task.title}</h4>
       <p className="practice__text">{task.description}</p>
-      {task.hint ? <p className="practice__criteria"><strong>Подсказка: </strong>{task.hint}</p> : null}
+      {hints.length ? (
+        <div className="practice__hint">
+          {hintIndex > 0 ? (
+            <p className="practice__criteria"><strong>Подсказка {hintIndex} из {hints.length}: </strong>{hints[hintIndex - 1]}</p>
+          ) : null}
+          {hintIndex < hints.length ? (
+            <button type="button" className="button button--ghost button--small" onClick={() => setHintIndex((current) => Math.min(current + 1, hints.length))}>
+              {hintIndex === 0 ? 'Показать подсказку' : 'Следующая подсказка'}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
     <div className="practice__workspace">
       <CodeEditor
