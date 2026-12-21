@@ -46,7 +46,7 @@ export default function SandboxPage() {
       </header>
       <section className="sandbox-panel">
         <div className="sandbox-toolbar"><span>main.py</span><span>Python · Pyodide</span></div>
-        <CodeEditor value={code} onChange={setCode} label="Редактор Python в песочнице" minRows={16} onRun={execute} />
+        <CodeEditor value={code} onChange={setCode} errorLine={explainedError?.line} label="Редактор Python в песочнице" minRows={16} onRun={execute} />
         <label className="profile-label" htmlFor="sandbox-inputs">Ввод для input() — каждое значение с новой строки</label>
         <textarea id="sandbox-inputs" className="field__input sandbox-inputs" value={inputs} onChange={(event) => setInputs(event.target.value)} rows={3} />
         <div className="sandbox-run-row">
