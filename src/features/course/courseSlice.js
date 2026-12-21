@@ -118,7 +118,7 @@ export const toggleCourseTask = ({ userId, taskId, completedTasks, studyStats })
  * Дата передаётся в локальном формате YYYY-MM-DD.
  */
 export const recordStudyTime = ({ userId, seconds = 15, day, completedTasks, studyStats }) => (dispatch) => {
-  if (!userId || !Number.isFinite(seconds) || seconds <= 0 || !/^\\d{4}-\\d{2}-\\d{2}$/.test(day || '')) return;
+  if (!userId || !Number.isFinite(seconds) || seconds <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(day || '')) return;
   const previous = studyStats || { totalSeconds: 0, dailySeconds: {} };
   const safeSeconds = Math.floor(seconds);
   const nextStats = {
