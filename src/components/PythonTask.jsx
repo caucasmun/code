@@ -20,7 +20,8 @@ export default function PythonTask({ task, isCompleted = false, onSolved }) {
   const hints = Array.isArray(task.hints) && task.hints.length
     ? task.hints
     : task.hint ? [task.hint] : [];
-  const errorLine = result?.error?.match(/line (\d+)/i)?.[1];
+  const explainedError = result?.error ? explainPythonError(result.error) : null;
+  const errorLine = explainedError?.line;
   const runLabel = runStatus === 'loading' ? 'Загружаем Python…' : 'Выполняем…';
 
   const handleCodeChange = (nextCode) => {
