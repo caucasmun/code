@@ -1114,3 +1114,44 @@
   .python-console-heading .button { min-height: 34px; }
   .python-input { font-size: 16px; }
 }
+
+
+/* Сводка времени обучения и серии занятий */
+.course-study-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+.course-study-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 135px;
+  padding: var(--space-md);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.course-study-summary strong {
+  color: var(--text-strong);
+  font-family: var(--font-mono);
+  font-size: 18px;
+}
+.course-study-summary span {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.code-editor__highlight,
+.code-editor__highlight * {
+  font-family: var(--font-mono) !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+}
+.code-editor__textarea {
+  overflow: auto;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.code-editor__textarea:focus {
+  outline: none;
+}
