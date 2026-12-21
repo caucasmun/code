@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import ProgressBar from '../components/ProgressBar';
 import { games, TOTAL_GAMES, TOTAL_TASKS } from '../data/games';
 import { courseLessons, TOTAL_COURSE_TASKS } from '../data/course';
+import { calculateStudyStreak, formatStudyTime } from '../utils/studyStats';
 import {
   selectCompletedTasksCount,
   selectGamesProgressPercent,
@@ -24,6 +25,8 @@ export default function ProgressPage() {
   const storageWarning = useSelector((state) => state.progress.storageWarning);
   const courseTasks = useSelector((state) => state.course.completedTasks);
   const courseStorageWarning = useSelector((state) => state.course.storageWarning);
+  const studyStats = useSelector((state) => state.course.studyStats);
+  const studyStreak = calculateStudyStreak(studyStats.dailySeconds);
   const courseTasksDone = courseTasks.length;
   const coursePercent = TOTAL_COURSE_TASKS ? Math.round((courseTasksDone / TOTAL_COURSE_TASKS) * 100) : 0;
   const lessonsDone = courseLessons.filter((lesson) => lesson.practice.length > 0 && lesson.practice.every((task) => courseTasks.includes(lesson.slug + '/' + task.id))).length;
@@ -88,6 +91,10 @@ export default function ProgressPage() {
           <Link to="/course" className="button button--ghost button--small">Продолжить курс</Link>
         </div>
         <ProgressBar value={courseTasksDone} max={TOTAL_COURSE_TASKS} label="Прогресс курса Python" />
+        <div className="course-study-summary" aria-label="Статистика обучения">
+          <div><strong>{formatStudyTime(studyStats.totalSeconds)}</strong><span>Всего времени</span></div>
+          <div><strong>{studyStreak} {studyStreak === 1 ? 'день' : studyStreak >= 2 && studyStreak <= 4 ? 'дня' : 'дней'}</strong><span>Серия занятий</span></div>
+        </div>
       </section>
 
       <section className="progress-page__achievements" aria-labelledby="progress-achievements-title">
