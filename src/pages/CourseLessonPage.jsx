@@ -127,6 +127,7 @@ export default function CourseLessonPage() {
 
         {lesson.practice.map((task) => (
           <PracticeBlock
+            language="python"
             key={`${lesson.slug}-${task.id}`}
             task={task}
             isCompleted={isTaskCompleted(task.id)}

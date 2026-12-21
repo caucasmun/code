@@ -11,7 +11,7 @@ export default function CoursePage() {
   const completedTasks = useSelector((state) => state.course.completedTasks);
 
   useEffect(() => {
-    document.title = 'Курс JavaScript — Код в игре';
+    document.title = 'Курс Python — Код в игре';
   }, []);
 
   // Сколько заданий каждого урока уже выполнено.
@@ -46,7 +46,7 @@ export default function CoursePage() {
           </span>
           <div>
             <p className="course-page__eyebrow">Вводный курс</p>
-            <h1 className="course-page__title">JavaScript с нуля</h1>
+            <h1 className="course-page__title">Python с нуля</h1>
             <p className="course-page__subtitle">
               {TOTAL_LESSONS} уроков и {TOTAL_COURSE_TASKS} практических заданий — от переменных до
               игровой логики.

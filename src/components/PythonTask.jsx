@@ -3,7 +3,7 @@ import CodeEditor from './CodeEditor';
 import { runPython } from '../utils/pythonRunner';
 export default function PythonTask({ task, isCompleted = false, onSolved }) {
   const [code, setCode] = useState(task.starterCode || '');
-  const [inputs, setInputs] = useState('');
+  const [inputs, setInputs] = useState(task.inputData || '');
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [solved, setSolved] = useState(false);

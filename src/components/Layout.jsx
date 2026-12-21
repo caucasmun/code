@@ -126,7 +126,7 @@ export default function Layout({ children }) {
       <footer className="layout__footer">
         <div className="container layout__footer-inner">
           <p>
-            «Код в игре» — учебный проект: изучение JavaScript через интерактивные мини-игры.
+            «Код в игре» — учебный проект: изучение Python через интерактивные мини-игры.
           </p>
           <p className="layout__footer-note">
             Данные аккаунта и прогресса хранятся только в вашем браузере.

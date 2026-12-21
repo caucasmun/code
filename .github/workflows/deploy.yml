@@ -18,6 +18,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Prepare local Pyodide runtime
+        run: |
+          npm install --no-save --ignore-scripts pyodide@0.27.7
+          mkdir -p public/pyodide
+          cp -a node_modules/pyodide/. public/pyodide/
       - run: npm run build
       - uses: peaceiris/actions-gh-pages@v4
         with:
