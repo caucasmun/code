@@ -31,7 +31,7 @@ export default function CourseLessonPage() {
   useEffect(() => setGuestCompleted([]), [slug]);
 
   useEffect(() => {
-    document.title = lesson ? `${lesson.title} — Курс JavaScript` : 'Урок не найден — Код в игре';
+    document.title = lesson ? `${lesson.title} — Курс Python` : 'Урок не найден — Код в игре';
   }, [lesson]);
 
   // Скролл вверх при смене урока
