@@ -13,6 +13,7 @@ export default function PythonTask({ task, isCompleted = false, onSolved }) {
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [solved, setSolved] = useState(false);
+  const errorLine = result?.error?.match(/line (\d+)/i)?.[1];
   const handleCodeChange = (nextCode) => {
     setCode(nextCode);
     try { window.localStorage.setItem(draftKey, nextCode); } catch { /* draft remains in memory */ }
@@ -39,10 +40,10 @@ export default function PythonTask({ task, isCompleted = false, onSolved }) {
   return <div className="practice">
     <div className="practice__description"><h4 className="practice__title">{task.title}</h4><p className="practice__text">{task.description}</p>{task.hint ? <p className="practice__criteria"><strong>Подсказка: </strong>{task.hint}</p> : null}</div>
     <div className="practice__workspace">
-      <CodeEditor value={code} onChange={handleCodeChange} onRun={() => execute(false)} label={'Редактор Python: ' + task.title} />
+      <CodeEditor value={code} onChange={handleCodeChange} onRun={() => execute(false)} errorLine={errorLine ? Number(errorLine) : null} label={'Редактор Python: ' + task.title} />
       <label className="python-input-label">Данные для input() (каждое значение с новой строки)<textarea className="python-input" value={inputs} onChange={(event) => setInputs(event.target.value)} rows={2} /></label>
       <div className="practice__actions"><button type="button" className="button button--ghost" onClick={clearDraft} disabled={busy || isCompleted}>Сбросить код</button><button type="button" className="button button--ghost" onClick={() => execute(false)} disabled={busy || isCompleted}>{busy ? 'Выполняем…' : 'Запустить'}</button><button type="button" className="button button--primary" onClick={() => execute(true)} disabled={busy || isCompleted}>Проверить</button>{isCompleted ? <span className="badge badge--success">Выполнено</span> : null}</div>
-      {result ? <div className={'feedback ' + (result.passed ? 'feedback--success' : result.ok ? 'feedback--idle' : 'feedback--error')} role="status" aria-live="polite"><p className="feedback__title">{result.passed ? 'Всё верно! 🎉' : result.ok ? 'Код выполнен' : 'Ошибка выполнения'}</p>{result.error ? <pre className="feedback__error-message">{result.error}</pre> : null}<p className="feedback__console-title">Вывод программы</p><pre className="feedback__console">{result.output?.join('\n') || 'Нет вывода'}</pre>{result.ok && !result.passed && result.expected !== undefined ? <p>Ожидаемый вывод: <code>{result.expected || '(пусто)'}</code></p> : null}</div> : null}
+      {result ? <div className={'feedback ' + (result.passed ? 'feedback--success' : result.ok ? 'feedback--idle' : 'feedback--error')} role="status" aria-live="polite"><p className="feedback__title">{result.passed ? 'Всё верно! 🎉' : result.ok ? 'Код выполнен' : 'Ошибка выполнения'}</p>{result.error ? <pre className="feedback__error-message">{result.error}</pre> : null}<div className="python-console-heading"><p className="feedback__console-title">Вывод программы</p><button type="button" className="button button--ghost button--small" onClick={() => setResult(null)}>Очистить вывод</button></div><pre className="feedback__console">{result.output?.join('\n') || 'Нет вывода'}</pre>{result.ok && !result.passed && result.expected !== undefined ? <p>Ожидаемый вывод: <code>{result.expected || '(пусто)'}</code></p> : null}</div> : null}
       <p className="python-editor-shortcut">Ctrl/⌘ + Enter — запустить код. Черновик сохраняется в этом браузере.</p>
     </div>
   </div>;
