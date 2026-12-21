@@ -7,7 +7,7 @@ function readDraft(draftKey, fallback) {
 }
 
 export default function PythonTask({ task, isCompleted = false, onSolved }) {
-  const draftKey = draftKey;
+  const draftKey = 'python-draft:' + task.id + ':' + (task.title || '');
   const [code, setCode] = useState(() => readDraft(draftKey, task.starterCode || ''));
   const [inputs, setInputs] = useState(task.inputData || '');
   const [result, setResult] = useState(null);
@@ -15,7 +15,7 @@ export default function PythonTask({ task, isCompleted = false, onSolved }) {
   const [solved, setSolved] = useState(false);
   const handleCodeChange = (nextCode) => {
     setCode(nextCode);
-    try { window.localStorage.setItem('python-draft:' + task.id + ':' + (task.title || ''), nextCode); } catch { /* draft remains in memory */ }
+    try { window.localStorage.setItem(draftKey, nextCode); } catch { /* draft remains in memory */ }
   };
   const clearDraft = () => {
     setCode(task.starterCode || '');
