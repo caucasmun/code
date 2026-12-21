@@ -35,9 +35,10 @@ export default function ProfilePage() {
     setProfile(readProfile(user?.id));
   }, [user?.id]);
 
-  const lessonsDone = useMemo(() => courseLessons.filter((lesson) =>
+  const completedLessonList = useMemo(() => courseLessons.filter((lesson) =>
     lesson.practice.length > 0 && lesson.practice.every((task) => completedTasks.includes(lesson.slug + '/' + task.id))
-  ).length, [completedTasks]);
+  ), [completedTasks]);
+  const lessonsDone = completedLessonList.length;
   const xp = completedTasks.length * 25 + completedGames.length * 50 + Math.min(300, Math.floor((studyStats.totalSeconds || 0) / 60));
   const level = Math.floor(xp / 200) + 1;
   const levelProgress = xp % 200;
