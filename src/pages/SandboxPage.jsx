@@ -4,7 +4,7 @@ import PythonConsole from '../components/PythonConsole';
 import { runPython, submitPythonInput } from '../utils/pythonRunner';
 import { explainPythonError } from '../utils/pythonErrors';
 
-const STARTER = "name = input('Как тебя зовут? ')\\nprint(f'Привет, {name}!')";
+const STARTER = "name = input('Как тебя зовут? ')\nprint(f'Привет, {name}!')";
 
 export default function SandboxPage() {
   const [code, setCode] = useState(STARTER);
