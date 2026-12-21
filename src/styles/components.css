@@ -1231,3 +1231,91 @@
 }
 
 .code-editor .cm-editor, .code-editor .cm-scroller, .code-editor .cm-content { min-height: inherit; }
+
+
+/* Интерактивная консоль Python */
+.python-console {
+  min-width: 0;
+  margin-top: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-large);
+  background: var(--bg-code);
+}
+.python-console__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+.python-console__header strong {
+  color: var(--text);
+  font-size: 13px;
+}
+.python-console__header > span {
+  flex: 1;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.python-console__body {
+  min-height: 92px;
+  max-height: 300px;
+  overflow: auto;
+  padding: 12px;
+  color: var(--text);
+  font: 14px/1.65 var(--font-mono);
+  overflow-wrap: anywhere;
+  -webkit-overflow-scrolling: touch;
+}
+.python-console__line {
+  min-height: 1.65em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.python-console__empty {
+  margin: 0;
+  color: var(--text-muted);
+  font: 13px/1.6 var(--font-sans);
+}
+.python-console__input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 5px;
+}
+.python-console__prompt {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--accent);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.python-console__input {
+  flex: 1 1 120px;
+  min-width: 0;
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-secondary);
+  color: var(--text);
+  font: 16px/1.4 var(--font-mono);
+  outline: none;
+}
+.python-console__input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+@media (max-width: 640px) {
+  .python-console__body { padding: 10px; font-size: 14px; }
+  .python-console__input-row { flex-wrap: wrap; }
+  .python-console__prompt { flex: 1 0 100%; }
+  .python-console__input { flex: 1 1 150px; font-size: 16px; }
+  .python-console__input-row .button { min-height: 40px; }
+  .python-console__header { flex-wrap: wrap; }
+}

@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react';
 import CodeEditor from '../components/CodeEditor';
-import { runPython } from '../utils/pythonRunner';
+import PythonConsole from '../components/PythonConsole';
+import { runPython, submitPythonInput } from '../utils/pythonRunner';
 import { explainPythonError } from '../utils/pythonErrors';
 
-const STARTER = "name = input('Как тебя зовут? ')\nprint(f'Привет, {name}!')";
+const STARTER = "name = input('Как тебя зовут? ')\\nprint(f'Привет, {name}!')";
 
 export default function SandboxPage() {
   const [code, setCode] = useState(STARTER);
-  const [inputs, setInputs] = useState('Ученик');
   const [output, setOutput] = useState([]);
   const [error, setError] = useState('');
   const [running, setRunning] = useState(false);
   const [runStatus, setRunStatus] = useState('idle');
+  const [pendingPrompt, setPendingPrompt] = useState(null);
+  const [inputValue, setInputValue] = useState('');
 
   useEffect(() => { document.title = 'Песочница Python — Код в игре'; }, []);
 
@@ -21,17 +23,32 @@ export default function SandboxPage() {
     setRunStatus('loading');
     setError('');
     setOutput([]);
+    setPendingPrompt(null);
+    setInputValue('');
 
     try {
-      const result = await runPython(code, { inputs, timeout: 5000, onStatus: setRunStatus });
-      setOutput(Array.isArray(result.output) ? result.output : []);
+      const result = await runPython(code, {
+        timeout: 5000,
+        onStatus: setRunStatus,
+        onOutput: (line) => setOutput((current) => [...current, line]),
+        onInput: (prompt) => setPendingPrompt(prompt),
+      });
       if (!result.ok) setError(result.error || 'Не удалось выполнить программу.');
     } catch (runError) {
       setError(runError?.message || 'Не удалось выполнить программу.');
     } finally {
       setRunning(false);
       setRunStatus('idle');
+      setPendingPrompt(null);
     }
+  };
+
+  const handleInputSubmit = () => {
+    if (pendingPrompt === null) return;
+    setOutput((current) => [...current, `${pendingPrompt}${inputValue}`]);
+    submitPythonInput(inputValue);
+    setInputValue('');
+    setPendingPrompt(null);
   };
 
   const runLabel = runStatus === 'loading' ? 'Загружаем Python…' : 'Выполняется…';
@@ -47,23 +64,32 @@ export default function SandboxPage() {
       <section className="sandbox-panel">
         <div className="sandbox-toolbar"><span>main.py</span><span>Python · Pyodide</span></div>
         <CodeEditor value={code} onChange={setCode} errorLine={explainedError?.line} label="Редактор Python в песочнице" minRows={16} onRun={execute} />
-        <label className="profile-label" htmlFor="sandbox-inputs">Ввод для input() — каждое значение с новой строки</label>
-        <textarea id="sandbox-inputs" className="field__input sandbox-inputs" value={inputs} onChange={(event) => setInputs(event.target.value)} rows={3} />
         <div className="sandbox-run-row">
           <button type="button" className="button button--primary" onClick={execute} disabled={running}>
             {running ? runLabel : '▶ Запустить код'}
           </button>
-          <button type="button" className="button button--ghost" onClick={() => { setCode(STARTER); setOutput([]); setError(''); }}>Сбросить пример</button>
+          <button type="button" className="button button--ghost" onClick={() => { setCode(STARTER); setOutput([]); setError(''); setPendingPrompt(null); }}>Сбросить пример</button>
           <span>Ctrl / ⌘ + Enter — запуск</span>
         </div>
       </section>
-      <section className="sandbox-console" aria-live="polite">
-        <div className="sandbox-toolbar">
-          <strong>Консоль</strong>
-          <button type="button" className="button button--ghost button--small" onClick={() => { setOutput([]); setError(''); }}>Очистить вывод</button>
+      <PythonConsole
+        lines={output}
+        pendingPrompt={pendingPrompt}
+        inputValue={inputValue}
+        onInputChange={setInputValue}
+        onInputSubmit={handleInputSubmit}
+        running={running}
+        emptyText="Результат выполнения появится здесь."
+        onClear={() => { setOutput([]); setError(''); }}
+      />
+      {error ? (
+        <div className="python-error-explanation">
+          <p className="python-error-explanation__title">{explainedError.title}{explainedError.line ? ` · строка ${explainedError.line}` : ''}</p>
+          <p>{explainedError.message}</p>
+          <p className="python-error-explanation__hint">{explainedError.hint}</p>
+          <details><summary>Техническое сообщение</summary><pre className="sandbox-error">{error}</pre></details>
         </div>
-        {error ? <div className="python-error-explanation"><p className="python-error-explanation__title">{explainedError.title}{explainedError.line ? ` · строка ${explainedError.line}` : ''}</p><p>{explainedError.message}</p><p className="python-error-explanation__hint">{explainedError.hint}</p><details><summary>Техническое сообщение</summary><pre className="sandbox-error">{error}</pre></details></div> : output.length ? <pre>{output.join('\n')}</pre> : <p>Результат выполнения появится здесь.</p>}
-      </section>
+      ) : null}
       <p className="sandbox-note">Код выполняется в браузере через Pyodide. Не вводи в программы личные данные и не используй песочницу для кода, которому не доверяешь.</p>
     </div>
   );

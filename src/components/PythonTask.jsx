@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import CodeEditor from './CodeEditor';
-import { runPython } from '../utils/pythonRunner';
+import PythonConsole from './PythonConsole';
+import { runPython, submitPythonInput } from '../utils/pythonRunner';
 import { explainPythonError } from '../utils/pythonErrors';
 
 function readDraft(draftKey, fallback) {
@@ -11,12 +12,14 @@ function readDraft(draftKey, fallback) {
 export default function PythonTask({ task, isCompleted = false, onSolved }) {
   const draftKey = 'python-draft:' + task.id + ':' + (task.title || '');
   const [code, setCode] = useState(() => readDraft(draftKey, task.starterCode || ''));
-  const [inputs, setInputs] = useState(task.inputData || '');
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [runStatus, setRunStatus] = useState('idle');
   const [solved, setSolved] = useState(false);
   const [hintIndex, setHintIndex] = useState(0);
+  const [consoleLines, setConsoleLines] = useState([]);
+  const [pendingPrompt, setPendingPrompt] = useState(null);
+  const [inputValue, setInputValue] = useState('');
   const hints = Array.isArray(task.hints) && task.hints.length
     ? task.hints
     : task.hint ? [task.hint] : [];
@@ -33,6 +36,16 @@ export default function PythonTask({ task, isCompleted = false, onSolved }) {
     setCode(task.starterCode || '');
     try { window.localStorage.removeItem(draftKey); } catch { /* ignore storage errors */ }
     setResult(null);
+    setConsoleLines([]);
+    setPendingPrompt(null);
+  };
+
+  const handleInputSubmit = () => {
+    if (pendingPrompt === null) return;
+    setConsoleLines((current) => [...current, `${pendingPrompt}${inputValue}`]);
+    submitPythonInput(inputValue);
+    setInputValue('');
+    setPendingPrompt(null);
   };
 
   const execute = async (check = false) => {
@@ -40,15 +53,23 @@ export default function PythonTask({ task, isCompleted = false, onSolved }) {
     setBusy(true);
     setRunStatus('loading');
     setResult(null);
+    setConsoleLines([]);
+    setPendingPrompt(null);
+    setInputValue('');
 
     let response;
     try {
-      response = await runPython(code, { inputs, onStatus: setRunStatus });
+      response = await runPython(code, {
+        onStatus: setRunStatus,
+        onOutput: (line) => setConsoleLines((current) => [...current, line]),
+        onInput: (prompt) => setPendingPrompt(prompt),
+      });
     } catch (error) {
       response = { ok: false, output: [], error: error?.message || 'Не удалось запустить Python.' };
     } finally {
       setBusy(false);
       setRunStatus('idle');
+      setPendingPrompt(null);
     }
 
     if (check && response.ok) {
@@ -90,10 +111,6 @@ export default function PythonTask({ task, isCompleted = false, onSolved }) {
         errorLine={errorLine ? Number(errorLine) : null}
         label={'Редактор Python: ' + task.title}
       />
-      <label className="python-input-label">
-        Данные для input() (каждое значение с новой строки)
-        <textarea className="python-input" value={inputs} onChange={(event) => setInputs(event.target.value)} rows={2} />
-      </label>
       <div className="practice__actions">
         <button type="button" className="button button--ghost" onClick={clearDraft} disabled={busy || isCompleted}>Сбросить пример</button>
         <button type="button" className="button button--ghost" onClick={() => execute(false)} disabled={busy || isCompleted}>
@@ -104,19 +121,25 @@ export default function PythonTask({ task, isCompleted = false, onSolved }) {
         </button>
         {isCompleted ? <span className="badge badge--success">Выполнено</span> : null}
       </div>
-      {result ? (
-        <div className={'feedback ' + (result.passed ? 'feedback--success' : result.ok ? 'feedback--idle' : 'feedback--error')} role="status" aria-live="polite">
-          <p className="feedback__title">{result.passed ? 'Всё верно! 🎉' : result.ok ? 'Код выполнен' : 'Ошибка выполнения'}</p>
+      <PythonConsole
+        lines={consoleLines}
+        pendingPrompt={pendingPrompt}
+        inputValue={inputValue}
+        onInputChange={setInputValue}
+        onInputSubmit={handleInputSubmit}
+        running={busy}
+        emptyText="Запусти код, чтобы увидеть результат."
+        onClear={() => { setConsoleLines([]); setResult(null); }}
+      />
+      {result?.error ? (
+        <div className="feedback feedback--error" role="status" aria-live="polite">
+          <p className="feedback__title">Ошибка выполнения</p>
           {explainedError ? <div className="python-error-explanation"><p className="python-error-explanation__title">{explainedError.title}{explainedError.line ? ` · строка ${explainedError.line}` : ''}</p><p>{explainedError.message}</p><p className="python-error-explanation__hint">{explainedError.hint}</p><details><summary>Техническое сообщение</summary><pre className="feedback__error-message">{result.error}</pre></details></div> : null}
-          <div className="python-console-heading">
-            <p className="feedback__console-title">Вывод программы</p>
-            <button type="button" className="button button--ghost button--small" onClick={() => setResult(null)}>Очистить вывод</button>
-          </div>
-          <pre className="feedback__console">{result.output?.join('\n') || 'Нет вывода'}</pre>
-          {result.ok && !result.passed && result.expected !== undefined ? <p>Ожидаемый вывод: <code>{result.expected || '(пусто)'}</code></p> : null}
         </div>
       ) : null}
-      <p className="python-editor-shortcut">Ctrl/⌘ + Enter — запустить код. Черновик сохраняется в этом браузере.</p>
+      {result?.ok && result.passed ? <p className="feedback feedback--success">Всё верно! 🎉</p> : null}
+      {result?.ok && !result.passed && result.expected !== undefined ? <p className="feedback feedback--idle">Код выполнился, но результат пока не совпадает. Ожидалось: <code>{result.expected || '(пусто)'}</code></p> : null}
+      <p className="python-editor-shortcut">Ctrl/⌘ + Enter — запустить код. Ввод для input() появляется прямо в консоли.</p>
     </div>
   </div>;
 }
