@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import CodeEditor from '../components/CodeEditor';
 import { runPython } from '../utils/pythonRunner';
+import { explainPythonError } from '../utils/pythonErrors';
 
 const STARTER = "name = input('Как тебя зовут? ')\nprint(f'Привет, {name}!')";
 
@@ -34,6 +35,7 @@ export default function SandboxPage() {
   };
 
   const runLabel = runStatus === 'loading' ? 'Загружаем Python…' : 'Выполняется…';
+  const explainedError = error ? explainPythonError(error) : null;
 
   return (
     <div className="sandbox-page">
@@ -44,14 +46,14 @@ export default function SandboxPage() {
       </header>
       <section className="sandbox-panel">
         <div className="sandbox-toolbar"><span>main.py</span><span>Python · Pyodide</span></div>
-        <CodeEditor value={code} onChange={setCode} label="Редактор Python в песочнице" minRows={16} onRun={execute} />
+        <CodeEditor value={code} onChange={setCode} errorLine={explainedError?.line} label="Редактор Python в песочнице" minRows={16} onRun={execute} />
         <label className="profile-label" htmlFor="sandbox-inputs">Ввод для input() — каждое значение с новой строки</label>
         <textarea id="sandbox-inputs" className="field__input sandbox-inputs" value={inputs} onChange={(event) => setInputs(event.target.value)} rows={3} />
         <div className="sandbox-run-row">
           <button type="button" className="button button--primary" onClick={execute} disabled={running}>
             {running ? runLabel : '▶ Запустить код'}
           </button>
-          <button type="button" className="button button--ghost" onClick={() => { setCode(''); setOutput([]); setError(''); }}>Очистить</button>
+          <button type="button" className="button button--ghost" onClick={() => { setCode(STARTER); setOutput([]); setError(''); }}>Сбросить пример</button>
           <span>Ctrl / ⌘ + Enter — запуск</span>
         </div>
       </section>
@@ -60,7 +62,7 @@ export default function SandboxPage() {
           <strong>Консоль</strong>
           <button type="button" className="button button--ghost button--small" onClick={() => { setOutput([]); setError(''); }}>Очистить вывод</button>
         </div>
-        {error ? <pre className="sandbox-error">{error}</pre> : output.length ? <pre>{output.join('\n')}</pre> : <p>Результат выполнения появится здесь.</p>}
+        {error ? <div className="python-error-explanation"><p className="python-error-explanation__title">{explainedError.title}{explainedError.line ? ` · строка ${explainedError.line}` : ''}</p><p>{explainedError.message}</p><p className="python-error-explanation__hint">{explainedError.hint}</p><details><summary>Техническое сообщение</summary><pre className="sandbox-error">{error}</pre></details></div> : output.length ? <pre>{output.join('\n')}</pre> : <p>Результат выполнения появится здесь.</p>}
       </section>
       <p className="sandbox-note">Код выполняется в браузере через Pyodide. Не вводи в программы личные данные и не используй песочницу для кода, которому не доверяешь.</p>
     </div>

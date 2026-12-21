@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import CodeEditor from './CodeEditor';
 import { runPython } from '../utils/pythonRunner';
+import { explainPythonError } from '../utils/pythonErrors';
 
 function readDraft(draftKey, fallback) {
   try { return window.localStorage.getItem(draftKey) ?? fallback; }
@@ -19,7 +20,8 @@ export default function PythonTask({ task, isCompleted = false, onSolved }) {
   const hints = Array.isArray(task.hints) && task.hints.length
     ? task.hints
     : task.hint ? [task.hint] : [];
-  const errorLine = result?.error?.match(/line (\d+)/i)?.[1];
+  const explainedError = result?.error ? explainPythonError(result.error) : null;
+  const errorLine = explainedError?.line;
   const runLabel = runStatus === 'loading' ? 'Загружаем Python…' : 'Выполняем…';
 
   const handleCodeChange = (nextCode) => {
@@ -30,6 +32,7 @@ export default function PythonTask({ task, isCompleted = false, onSolved }) {
   const clearDraft = () => {
     setCode(task.starterCode || '');
     try { window.localStorage.removeItem(draftKey); } catch { /* ignore storage errors */ }
+    setResult(null);
   };
 
   const execute = async (check = false) => {
@@ -92,7 +95,7 @@ export default function PythonTask({ task, isCompleted = false, onSolved }) {
         <textarea className="python-input" value={inputs} onChange={(event) => setInputs(event.target.value)} rows={2} />
       </label>
       <div className="practice__actions">
-        <button type="button" className="button button--ghost" onClick={clearDraft} disabled={busy || isCompleted}>Сбросить код</button>
+        <button type="button" className="button button--ghost" onClick={clearDraft} disabled={busy || isCompleted}>Сбросить пример</button>
         <button type="button" className="button button--ghost" onClick={() => execute(false)} disabled={busy || isCompleted}>
           {busy ? runLabel : 'Запустить'}
         </button>
@@ -104,7 +107,7 @@ export default function PythonTask({ task, isCompleted = false, onSolved }) {
       {result ? (
         <div className={'feedback ' + (result.passed ? 'feedback--success' : result.ok ? 'feedback--idle' : 'feedback--error')} role="status" aria-live="polite">
           <p className="feedback__title">{result.passed ? 'Всё верно! 🎉' : result.ok ? 'Код выполнен' : 'Ошибка выполнения'}</p>
-          {result.error ? <pre className="feedback__error-message">{result.error}</pre> : null}
+          {explainedError ? <div className="python-error-explanation"><p className="python-error-explanation__title">{explainedError.title}{explainedError.line ? ` · строка ${explainedError.line}` : ''}</p><p>{explainedError.message}</p><p className="python-error-explanation__hint">{explainedError.hint}</p><details><summary>Техническое сообщение</summary><pre className="feedback__error-message">{result.error}</pre></details></div> : null}
           <div className="python-console-heading">
             <p className="feedback__console-title">Вывод программы</p>
             <button type="button" className="button button--ghost button--small" onClick={() => setResult(null)}>Очистить вывод</button>
