@@ -6,7 +6,7 @@ describe('Python course', () => {
     expect(TOTAL_LESSONS).toBe(42);
     expect(courseLessons[0].slug).toBe('start-python');
     expect(courseLessons.at(-1).slug).toBe('project-quest');
-    expect(new Set(courseLessons.map((lesson) => lesson.slug)).size).toBe(27);
+    expect(new Set(courseLessons.map((lesson) => lesson.slug)).size).toBe(42);
   });
 
   it('provides theory and an executable practice task in every lesson', () => {
@@ -18,9 +18,17 @@ describe('Python course', () => {
     }
   });
 
-  it('includes the four practical projects', () => {\n    const projects = courseLessons.filter((lesson) => lesson.slug.startsWith('project-'));\n    expect(projects.map((lesson) => lesson.slug)).toEqual([\n      'project-number', 'project-calculator', 'project-tasks', 'project-quest',\n    ]);\n  });\n\n  it('resolves lesson navigation', () => {
+  it('includes the four practical projects', () => {
+    const projects = courseLessons.filter((lesson) => lesson.slug.startsWith('project-'));
+    expect(projects.map((lesson) => lesson.slug)).toEqual([
+      'project-number', 'project-calculator', 'project-tasks', 'project-quest',
+    ]);
+  });
+
+  it('resolves lesson navigation', () => {
     expect(getLessonBySlug('input').number).toBe(6);
     expect(getNextLesson('input').slug).toBe('type-conversion');
-    expect(getNextLesson('final-project').slug).toBe('basics-python');\n    expect(getNextLesson('project-quest')).toBeNull();
+    expect(getNextLesson('final-project').slug).toBe('basics-python');
+    expect(getNextLesson('project-quest')).toBeNull();
   });
 });
