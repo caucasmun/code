@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import EgeTemplates from '../components/EgeTemplates';
 
 const TOPICS = [
@@ -217,7 +217,8 @@ function Visualizer() {
 }
 
 export default function ToolsPage() {
-  const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get('tab') === 'ege' ? 'ege' : 'visualizer');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [tab, setTab] = useState(() => searchParams.get('tab') === 'ege' ? 'ege' : 'visualizer');
   const [topic, setTopic] = useState('all');
   const [task, setTask] = useState(null);
   const [answer, setAnswer] = useState('');
@@ -231,7 +232,7 @@ export default function ToolsPage() {
   return <div className="tools-page">
     <header className="sandbox-heading"><p className="profile-eyebrow">ИНСТРУМЕНТЫ ДЛЯ ПРАКТИКИ</p><h1>Инструменты Python</h1><p>Исследуй код, тренируйся и быстро находи нужные конструкции.</p></header>
     <nav className="tools-tabs" aria-label="Инструменты">
-      {[['visualizer','Визуализатор'],['tasks','Случайные задания'],['cheats','Шпаргалка'],['ege','ЕГЭ по информатике']].map(([id,label]) => <button key={id} className={tab === id ? 'tools-tab tools-tab--active' : 'tools-tab'} onClick={() => setTab(id)}>{label}</button>)}
+      {[['visualizer','Визуализатор'],['tasks','Случайные задания'],['cheats','Шпаргалка'],['ege','ЕГЭ по информатике']].map(([id,label]) => <button key={id} className={tab === id ? 'tools-tab tools-tab--active' : 'tools-tab'} onClick={() => { setTab(id); setSearchParams(id === 'visualizer' ? {} : { tab: id }); }}>{label}</button>)}
     </nav>
     {tab === 'visualizer' && <Visualizer />}
     {tab === 'ege' && <EgeTemplates />}
