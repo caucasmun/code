@@ -131,9 +131,6 @@ export default function Layout({ children }) {
         <NavLink to="/sandbox" className="mobile-nav__item" aria-label="Практика" onClick={closeMenu}>
           <span className="mobile-nav__icon mobile-nav__icon--code" aria-hidden="true">{'</>'}</span><span>Практика</span>
         </NavLink>
-        <NavLink to="/progress" className="mobile-nav__item" aria-label="Прогресс" onClick={closeMenu}>
-          <span className="mobile-nav__icon" aria-hidden="true">◴</span><span>Прогресс</span>
-        </NavLink>
         <NavLink to={user ? '/profile' : '/login'} className="mobile-nav__item" aria-label={user ? 'Профиль' : 'Вход'} onClick={closeMenu}>
           <span className="mobile-nav__icon" aria-hidden="true">◎</span><span>{user ? 'Профиль' : 'Вход'}</span>
         </NavLink>
