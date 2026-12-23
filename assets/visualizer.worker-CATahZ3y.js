@@ -1,4 +1,4 @@
-(function(){"use strict";let a;async function n(s){return a||(importScripts(s),a=loadPyodide({indexURL:new URL(".",s).href})),a}self.onmessage=async({data:s})=>{const{id:t,code:i,runtimeUrl:c}=s||{};if(t)try{const e=await n(c),l=JSON.stringify(String(i||""));e.globals.set("_visualizer_emit",r=>{self.postMessage({id:t,type:"step",...r})}),e.globals.set("_visualizer_output",r=>{self.postMessage({id:t,type:"output",value:r})});const o=`
+(function(){"use strict";let n;async function a(r){return n||(importScripts(r),n=loadPyodide({indexURL:new URL(".",r).href})),n}self.onmessage=async({data:r})=>{const{id:s,code:c,runtimeUrl:o}=r||{};if(s)try{const t=await a(o),l=JSON.stringify(String(c||""));t.globals.set("_visualizer_emit",e=>{let i;try{i=e&&typeof e.toJs=="function"?e.toJs({dict_converter:Object.fromEntries}):e,self.postMessage({id:s,type:"step",...i})}finally{e&&typeof e.destroy=="function"&&e.destroy()}}),t.globals.set("_visualizer_output",e=>{self.postMessage({id:s,type:"output",value:e})});const _=`
 import sys, io, json, contextlib, linecache
 
 _source = ${l}
@@ -69,4 +69,4 @@ finally:
     _visualizer_output(_output.getvalue())
 if _truncated:
     _visualizer_output("\\n[Визуализация остановлена после 1200 шагов, чтобы страница оставалась быстрой.]")
-`;await e.runPythonAsync(o),self.postMessage({id:t,type:"done"})}catch(e){self.postMessage({id:t,type:"error",error:String((e==null?void 0:e.message)||e)})}}})();
+`;await t.runPythonAsync(_),self.postMessage({id:s,type:"done"})}catch(t){self.postMessage({id:s,type:"error",error:String((t==null?void 0:t.message)||t)})}}})();
