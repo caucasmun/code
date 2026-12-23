@@ -64,6 +64,16 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="home-ege-promo" aria-labelledby="home-ege-title">
+        <div className="home-ege-promo__content">
+          <span className="profile-eyebrow">НОВЫЙ РАЗДЕЛ · ЕГЭ 2027</span>
+          <h2 id="home-ege-title">Готовься к ЕГЭ по информатике</h2>
+          <p>Шаблоны и шпаргалки по заданиям № 1–23. Выбирай задание, редактируй Python-код и запускай его прямо на сайте.</p>
+          <Link to="/tools?tab=ege" className="button button--primary">Открыть шаблоны ЕГЭ →</Link>
+        </div>
+        <div className="home-ege-promo__visual" aria-hidden="true"><span>ЕГЭ</span><code>for task in tasks:</code><code>&nbsp;&nbsp;solve(task)</code><i>PYTHON · 2027</i></div>
+      </section>
+
       <section id="catalog" className="catalog" aria-labelledby="catalog-title">
         <h2 id="catalog-title" className="section-title">
           Каталог игр
