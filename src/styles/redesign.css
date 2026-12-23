@@ -219,10 +219,38 @@ a, button { -webkit-tap-highlight-color: transparent; }
   text-align: center;
 }
 
-/* Six-item mobile navigation: keep every destination on one row on phones. */
+/* Five destinations in the bottom bar: no empty sixth column. */
 @media (max-width: 860px) {
-  .mobile-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .mobile-nav__item { min-width: 0; padding-left: 0; padding-right: 0; font-size: clamp(8px, 2.25vw, 10px); }
-  .mobile-nav__item > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-  .mobile-nav__icon { font-size: 20px; }
+  .mobile-nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 3px;
+    padding: 6px;
+    border-radius: 20px;
+  }
+  .mobile-nav__item {
+    min-width: 0;
+    min-height: 54px;
+    padding: 5px 2px;
+    gap: 5px;
+    border-radius: 13px;
+    font-size: 10px;
+    line-height: 1.15;
+  }
+  .mobile-nav__item.active {
+    background: transparent;
+    color: var(--accent);
+  }
+  .mobile-nav__item.active .mobile-nav__icon {
+    color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .mobile-nav__icon {
+    display: grid;
+    place-items: center;
+    height: 23px;
+    font-size: 21px;
+    transition: transform .18s ease;
+  }
+  .mobile-nav__icon--code { font-size: 13px; }
 }
