@@ -146,7 +146,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .theme-control { justify-content: center; min-height: 44px; margin-top: 5px; }
   .mobile-nav {
     position: fixed; z-index: 40; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom));
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px;
     padding: 7px 5px calc(7px + env(safe-area-inset-bottom));
     border: 1px solid var(--border); border-radius: 18px;
     background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
@@ -155,7 +155,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .mobile-nav__item {
     display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center;
     gap: 3px; min-height: 49px; padding: 4px 1px; border-radius: 12px;
-    color: var(--text-muted); font-size: 10px; font-weight: 700; text-decoration: none;
+    color: var(--text-muted); font-size: 9px; font-weight: 700; text-decoration: none; white-space: nowrap;
   }
   .mobile-nav__item.active { color: var(--accent); background: var(--accent-light); }
   .mobile-nav__icon { height: 22px; font-size: 22px; line-height: 1; font-weight: 600; }
@@ -217,4 +217,12 @@ a, button { -webkit-tap-highlight-color: transparent; }
   margin-left: auto;
   margin-right: auto;
   text-align: center;
+}
+
+/* Six-item mobile navigation: keep every destination on one row on phones. */
+@media (max-width: 860px) {
+  .mobile-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .mobile-nav__item { min-width: 0; padding-left: 0; padding-right: 0; font-size: clamp(8px, 2.25vw, 10px); }
+  .mobile-nav__item > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .mobile-nav__icon { font-size: 20px; }
 }
