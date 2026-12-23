@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const TOPICS = [
@@ -28,73 +28,190 @@ function downloadPython(code, filename = 'main.py') {
   URL.revokeObjectURL(url);
 }
 
+function explainStep(line, previous, current) {
+  const clean = (line || '').trim();
+  if (!clean) return 'Python перешёл к следующей строке.';
+  if (/^#/.test(clean)) return 'Это комментарий: он помогает человеку читать код и не выполняется Python.';
+  if (/^(if|elif)\b/.test(clean)) return 'Python проверяет условие и выбирает, какой блок кода выполнить.';
+  if (/^else\s*:/.test(clean)) return 'Предыдущее условие не подошло, поэтому программа переходит в блок else.';
+  if (/^for\b/.test(clean)) return 'Начинается или продолжается цикл: Python берёт следующий элемент последовательности.';
+  if (/^while\b/.test(clean)) return 'Python снова проверяет условие цикла. Если оно истинно, тело цикла выполняется ещё раз.';
+  if (/^def\b/.test(clean)) return 'Python создаёт функцию. Её команды выполнятся, когда функцию вызовут.';
+  if (/^return\b/.test(clean)) return 'Функция возвращает результат туда, откуда её вызвали.';
+  if (/^print\s*\(/.test(clean)) return 'Команда print() отправляет значение в вывод программы.';
+  if (/^import\b|^from\b/.test(clean)) return 'Python подключает модуль, чтобы использовать готовые инструменты.';
+  const assignment = clean.match(/^([A-Za-z_]\w*)\s*(?:\+=|-=|\*=|\/=|=)/);
+  if (assignment) {
+    const name = assignment[1];
+    const oldValue = previous?.variables?.[name];
+    const newValue = current?.variables?.[name];
+    if (oldValue === undefined) return 'Создаётся переменная ' + name + '. В ней теперь хранится ' + (newValue ?? 'новое значение') + '.';
+    if (oldValue !== newValue) return 'Значение ' + name + ' изменилось: было ' + oldValue + ', стало ' + newValue + '.';
+    return 'Python обработал присваивание переменной ' + name + '.';
+  }
+  if (clean.includes('(')) return 'Python выполняет выражение или вызывает функцию. Посмотри, как изменились значения в памяти.';
+  return 'Python выполнил эту инструкцию. Сравни память до и после шага.';
+}
+
 function Visualizer() {
-  const [code, setCode] = useState('total = 0\nfor number in range(1, 5):\n    total += number\n    print("Шаг:", number, "Сумма:", total)\n\nmessage = "Готово!"\nprint(message)');
+  const initialCode = 'total = 0\nfor number in range(1, 5):\n    total += number\n    print("Шаг:", number, "Сумма:", total)\n\nmessage = "Готово!"\nprint(message)';
+  const [code, setCode] = useState(initialCode);
   const [steps, setSteps] = useState([]);
   const [index, setIndex] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(850);
   const [error, setError] = useState('');
   const [output, setOutput] = useState('');
   const workerRef = useRef(null);
+
+  useEffect(() => {
+    if (!playing || !steps.length) return undefined;
+    const timer = window.setInterval(() => {
+      setIndex(current => {
+        if (current >= steps.length - 1) {
+          setPlaying(false);
+          return current;
+        }
+        return current + 1;
+      });
+    }, speed);
+    return () => window.clearInterval(timer);
+  }, [playing, speed, steps.length]);
+
+  useEffect(() => () => workerRef.current?.terminate(), []);
+
   const run = () => {
     workerRef.current?.terminate();
     const worker = new Worker(new URL('../workers/visualizer.worker.js', import.meta.url));
     workerRef.current = worker;
-    setSteps([]); setIndex(0); setError(''); setOutput(''); setBusy(true);
+    setSteps([]);
+    setIndex(0);
+    setPlaying(false);
+    setError('');
+    setOutput('');
+    setBusy(true);
     const id = Date.now();
     worker.onmessage = ({ data }) => {
       if (data.id !== id) return;
-      if (data.type === 'step') setSteps(current => [...current, { line: data.line, variables: data.variables }]);
+      if (data.type === 'step') setSteps(current => [...current, {
+        line: data.line, variables: data.variables || {}, stack: data.stack || []
+      }]);
       if (data.type === 'output') setOutput(value => value + data.value);
-      if (data.type === 'error') { setError(data.error); setBusy(false); worker.terminate(); }
+      if (data.type === 'error') {
+        setError(data.error); setBusy(false); worker.terminate();
+      }
       if (data.type === 'done') { setBusy(false); worker.terminate(); }
     };
-    worker.onerror = event => { setError(event.message || 'Не удалось запустить визуализатор.'); setBusy(false); worker.terminate(); };
+    worker.onerror = event => {
+      setError(event.message || 'Не удалось запустить визуализатор.');
+      setBusy(false); worker.terminate();
+    };
     const runtimeUrl = new URL(import.meta.env.BASE_URL + 'pyodide/pyodide.js', window.location.href).href;
     worker.postMessage({ id, code, runtimeUrl });
   };
+
   const lines = code.split('\n');
   const current = steps[index];
   const previous = steps[index - 1];
   const variableRows = current ? Object.entries(current.variables) : [];
-  const changedNames = current ? variableRows.filter(([name, value]) => previous?.variables?.[name] !== value).map(([name]) => name) : [];
+  const changedNames = current
+    ? [...new Set([...Object.keys(previous?.variables || {}), ...Object.keys(current.variables)])]
+      .filter(name => previous?.variables?.[name] !== current.variables[name])
+    : [];
+  const currentLine = current?.line ? lines[current.line - 1] : '';
+  const progress = steps.length > 1 ? ((index + 1) / steps.length) * 100 : 0;
+
   return <section className="tools-card visualizer">
-    <div className="tools-card__heading">
-      <div><span className="profile-eyebrow">PYTHON EXECUTION LAB</span><h2>Визуализатор Python</h2></div>
-      <button className="button button--primary" onClick={run} disabled={busy}>{busy ? 'Выполняется…' : '▶ Запустить код'}</button>
+    <div className="visualizer__hero">
+      <div><span className="profile-eyebrow">PYTHON EXECUTION LAB</span><h2>Посмотри, как думает Python</h2>
+        <p>Запусти свой код и исследуй каждый шаг: от первой переменной до результата.</p></div>
+      <div className="visualizer__orb" aria-hidden="true"><span>Py</span><i /><i /><i /></div>
     </div>
-    <p className="tools-muted">Смотри, как программа выполняется, какие ветки срабатывают и как меняются значения переменных. Код исполняется настоящим Python в Pyodide.</p>
-    <label className="visualizer__editor-label" htmlFor="visualizer-code">ТВОЙ PYTHON-КОД</label>
-    <textarea id="visualizer-code" className="tools-code visualizer__editor" value={code} onChange={e => setCode(e.target.value)} spellCheck="false" aria-label="Код для визуализации" />
+    <div className="visualizer__editor-head">
+      <label className="visualizer__editor-label" htmlFor="visualizer-code">РЕДАКТОР КОДА</label>
+      <span className="visualizer__editor-meta">Python 3 · Pyodide</span>
+    </div>
+    <textarea id="visualizer-code" className="tools-code visualizer__editor" value={code}
+      onChange={event => setCode(event.target.value)} spellCheck="false" aria-label="Код для визуализации" />
     <div className="visualizer__actions">
-      <button className="button button--primary" onClick={run} disabled={busy}>Запустить визуализацию</button>
-      <button className="button button--ghost" onClick={() => { setCode('total = 0\nfor number in range(1, 5):\n    total += number\n    print("Шаг:", number, "Сумма:", total)\n\nmessage = "Готово!"\nprint(message)'); setSteps([]); setIndex(0); setOutput(''); setError(''); }}>Сбросить пример</button>
+      <button className="button button--primary" onClick={run} disabled={busy}>{busy ? 'Выполняется…' : '▶ Запустить визуализацию'}</button>
+      <button className="button button--ghost" onClick={() => {
+        setCode(initialCode); setSteps([]); setIndex(0); setOutput(''); setError(''); setPlaying(false);
+      }}>Восстановить пример</button>
     </div>
     {error && <pre className="tools-error visualizer__error">{error}</pre>}
-    {busy && <p className="tools-muted" role="status">Выполняем программу и записываем шаги…</p>}
-    {steps.length > 0 && <div className="visualizer__workspace">
-      <div className="visualizer__panel">
-        <div className="visualizer__panel-title"><span>01 / ХОД ВЫПОЛНЕНИЯ</span><span>{steps.length} шагов</span></div>
-        <div className="visualizer__source" aria-label="Исходный код с текущей строкой">
-          {lines.map((line, i) => <div key={i} className={current?.line === i + 1 ? 'visualizer__line visualizer__line--active' : 'visualizer__line'}><span>{i + 1}</span><code>{line || ' '}</code>{current?.line === i + 1 && <b>▶</b>}</div>)}
-        </div>
+    {busy && <div className="visualizer__loading"><span className="visualizer__pulse" /> Python выполняет программу и записывает каждый шаг…</div>}
+    {steps.length > 0 && <div className="visualizer__lab">
+      <div className="visualizer__overview">
+        <div><span className="visualizer__metric-label">ШАГ ВЫПОЛНЕНИЯ</span><strong>{index + 1}<small> / {steps.length}</small></strong></div>
+        <div><span className="visualizer__metric-label">СТРОКА КОДА</span><strong>{current?.line ?? '—'}</strong></div>
+        <div><span className="visualizer__metric-label">ПЕРЕМЕННЫЕ</span><strong>{variableRows.length}</strong></div>
+        <div><span className="visualizer__metric-label">ВЛОЖЕННОСТЬ</span><strong>{Math.max(0, (current?.stack?.length || 1) - 1)}</strong></div>
       </div>
-      <div className="visualizer__panel">
-        <div className="visualizer__panel-title"><span>02 / ПЕРЕМЕННЫЕ</span><span>{variableRows.length} значений</span></div>
-        {variableRows.length ? <div className="visualizer__variables">{variableRows.map(([name, value]) => <div className={changedNames.includes(name) ? 'visualizer__variable visualizer__variable--changed' : 'visualizer__variable'} key={name}><span><code>{name}</code>{changedNames.includes(name) && <small>изменилось</small>}</span><strong>{value}</strong></div>)}</div> : <p className="tools-muted">На этом шаге переменных ещё нет.</p>}
-        <div className="visualizer__hint">{current ? 'Последний снимок состояния после выполнения строки ' + current.line : 'Выбери шаг, чтобы посмотреть состояние программы.'}</div>
-      </div>
-      <div className="visualizer__panel visualizer__timeline">
-        <div className="visualizer__panel-title"><span>03 / НАВИГАЦИЯ ПО ШАГАМ</span><span>{index + 1} / {steps.length}</span></div>
-        <input aria-label="Выбрать шаг выполнения" type="range" min="0" max={Math.max(0, steps.length - 1)} value={index} onChange={e => setIndex(Number(e.target.value))} />
-        <div className="visualizer__controls"><button className="button button--ghost" onClick={() => setIndex(i => Math.max(0, i - 1))} disabled={index === 0}>← Назад</button><button className="button button--primary" onClick={() => setIndex(i => Math.min(steps.length - 1, i + 1))} disabled={index >= steps.length - 1}>Следующий шаг →</button></div>
-      </div>
-      <div className="visualizer__panel">
-        <div className="visualizer__panel-title"><span>04 / ВЫВОД ПРОГРАММЫ</span><span>stdout</span></div>
-        <pre className="visualizer__output">{output || 'Программа пока ничего не вывела.'}</pre>
+      <div className="visualizer__progress"><span style={{ width: progress + '%' }} /></div>
+      <div className="visualizer__grid">
+        <section className="visualizer__panel visualizer__panel--source">
+          <div className="visualizer__panel-title"><span>01</span><b>Выполнение кода</b><small>LIVE TRACE</small></div>
+          <div className="visualizer__source" aria-label="Исходный код с текущей строкой">
+            {lines.map((line, lineIndex) => <div key={lineIndex}
+              className={current?.line === lineIndex + 1 ? 'visualizer__line visualizer__line--active' : 'visualizer__line'}>
+              <span>{String(lineIndex + 1).padStart(2, '0')}</span><code>{line || ' '}</code>
+              {current?.line === lineIndex + 1 && <b>▶</b>}
+            </div>)}
+          </div>
+        </section>
+        <section className="visualizer__panel visualizer__panel--memory">
+          <div className="visualizer__panel-title"><span>02</span><b>Память программы</b><small>{variableRows.length} OBJECTS</small></div>
+          {variableRows.length ? <div className="visualizer__memory">
+            {variableRows.map(([name, value]) => <article key={name}
+              className={changedNames.includes(name) ? 'visualizer__memory-card visualizer__memory-card--changed' : 'visualizer__memory-card'}>
+              <div><span className="visualizer__memory-dot" /><code>{name}</code></div>
+              <strong key={value}>{value}</strong>
+              {changedNames.includes(name) && <small>{previous?.variables?.[name] === undefined ? 'создано' : 'значение обновлено'}</small>}
+            </article>)}
+          </div> : <div className="visualizer__empty">Переменные появятся здесь, когда программа начнёт их создавать.</div>}
+        </section>
+        <section className="visualizer__panel visualizer__panel--explain">
+          <div className="visualizer__panel-title"><span>03</span><b>Что сейчас происходит?</b><small>ПРОСТЫМИ СЛОВАМИ</small></div>
+          <div className="visualizer__explain-icon">✳</div>
+          <p>{explainStep(currentLine, previous, current)}</p>
+          <div className="visualizer__code-caption"><span>ТЕКУЩАЯ ИНСТРУКЦИЯ</span><code>{currentLine?.trim() || 'Переход между строками'}</code></div>
+        </section>
+        <section className="visualizer__panel visualizer__panel--stack">
+          <div className="visualizer__panel-title"><span>04</span><b>Стек вызовов</b><small>CALL STACK</small></div>
+          <div className="visualizer__stack">
+            {(current?.stack || []).slice().reverse().map((name, stackIndex) =>
+              <div className={stackIndex === 0 ? 'visualizer__stack-item visualizer__stack-item--active' : 'visualizer__stack-item'} key={stackIndex}>
+                <span>{stackIndex === 0 ? '●' : '↳'}</span><code>{name}</code>
+                {stackIndex === 0 && <small>сейчас выполняется</small>}
+              </div>)}
+          </div>
+        </section>
+        <section className="visualizer__panel visualizer__panel--timeline">
+          <div className="visualizer__panel-title"><span>05</span><b>Путешествие по программе</b><small>{Math.round(progress)}%</small></div>
+          <input aria-label="Выбрать шаг выполнения" type="range" min="0" max={Math.max(0, steps.length - 1)}
+            value={index} onChange={event => { setPlaying(false); setIndex(Number(event.target.value)); }} />
+          <div className="visualizer__playback">
+            <button className="button button--ghost" onClick={() => { setPlaying(false); setIndex(0); }} disabled={index === 0}>↤ В начало</button>
+            <button className="button button--ghost" onClick={() => { setPlaying(false); setIndex(value => Math.max(0, value - 1)); }} disabled={index === 0}>← Назад</button>
+            <button className="button button--primary" onClick={() => {
+              if (index >= steps.length - 1) setIndex(0);
+              setPlaying(value => !value);
+            }} disabled={steps.length < 2}>{playing ? 'Ⅱ Пауза' : index >= steps.length - 1 ? '↻ Повторить' : '▶ Автопоказ'}</button>
+            <button className="button button--ghost" onClick={() => { setPlaying(false); setIndex(value => Math.min(steps.length - 1, value + 1)); }} disabled={index >= steps.length - 1}>Далее →</button>
+            <label className="visualizer__speed">Скорость<select value={speed} onChange={event => setSpeed(Number(event.target.value))}>
+              <option value="1400">0.5×</option><option value="850">1×</option><option value="400">2×</option>
+            </select></label>
+          </div>
+        </section>
+        <section className="visualizer__panel visualizer__panel--output">
+          <div className="visualizer__panel-title"><span>06</span><b>Результат программы</b><small>TERMINAL</small></div>
+          <pre className="visualizer__output">{output || 'Программа пока ничего не вывела.'}</pre>
+        </section>
       </div>
     </div>}
-    <p className="tools-footnote">Визуализация строится по реально выполненным инструкциям: видны присваивания, ветвления, циклы и снимки локальных переменных. Это запись выполнения, которую можно просматривать назад и вперёд; это не интерактивная остановка интерпретатора. input() и некоторые динамические конструкции пока не поддерживаются.</p>
+    <p className="tools-footnote">Используется трассировка реального выполнения Python. Снимки показывают переменные и стек вызовов на выполненных строках. Визуализация ограничена 1200 шагами за один запуск; input() и некоторые динамические возможности Python пока не поддерживаются.</p>
   </section>;
 }
 
