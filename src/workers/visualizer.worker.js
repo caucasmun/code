@@ -6,6 +6,7 @@ async function getPyodide(url) {
   }
   return pyodidePromise;
 }
+
 self.onmessage = async ({ data }) => {
   const { id, code, runtimeUrl } = data || {};
   if (!id) return;
@@ -13,52 +14,82 @@ self.onmessage = async ({ data }) => {
     const pyodide = await getPyodide(runtimeUrl);
     const source = JSON.stringify(String(code || ''));
     pyodide.globals.set('_emit_step', (line, values) => {
-      let snapshot = {};
-      try { snapshot = JSON.parse(values); } catch {}
-      self.postMessage({ id, type: 'step', line, variables: snapshot });
+      let variables = {};
+      try { variables = JSON.parse(values); } catch {}
+      self.postMessage({ id, type: 'step', line, variables });
     });
     const bootstrap = `
-import ast, json, sys
+import ast, contextlib, io, json
 _source = ${source}
 _tree = ast.parse(_source)
+
 class Instrument(ast.NodeTransformer):
-    def _instrument(self, body):
+    def instrument_body(self, body):
         result = []
         for node in body:
             node = self.visit(node)
+            # A snapshot after each executed statement makes assignments,
+            # branches, loop iterations and function calls observable.
             result.append(node)
-            if isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Expr, ast.Return)):
+            if isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Expr, ast.Return, ast.If, ast.For, ast.While)):
                 line = getattr(node, "lineno", 1)
                 result.append(ast.Expr(value=ast.Call(
                     func=ast.Name(id="_snapshot", ctx=ast.Load()),
                     args=[ast.Constant(line), ast.Call(func=ast.Name(id="locals", ctx=ast.Load()), args=[], keywords=[])],
                     keywords=[])))
         return result
+
     def visit_Module(self, node):
-        node.body = self._instrument(node.body)
+        node.body = self.instrument_body(node.body)
         return node
-    def visit_For(self, node):
-        self.generic_visit(node); node.body = self._instrument(node.body); return node
-    def visit_While(self, node):
-        self.generic_visit(node); node.body = self._instrument(node.body); return node
+
     def visit_If(self, node):
-        self.generic_visit(node); node.body = self._instrument(node.body); node.orelse = self._instrument(node.orelse); return node
+        node.test = self.visit(node.test)
+        node.body = self.instrument_body(node.body)
+        node.orelse = self.instrument_body(node.orelse)
+        return node
+
+    def visit_For(self, node):
+        node.target = self.visit(node.target)
+        node.iter = self.visit(node.iter)
+        node.body = self.instrument_body(node.body)
+        node.orelse = self.instrument_body(node.orelse)
+        return node
+
+    def visit_While(self, node):
+        node.test = self.visit(node.test)
+        node.body = self.instrument_body(node.body)
+        node.orelse = self.instrument_body(node.orelse)
+        return node
+
     def visit_FunctionDef(self, node):
-        self.generic_visit(node); node.body = self._instrument(node.body); return node
+        node.body = self.instrument_body(node.body)
+        return node
+
     visit_AsyncFunctionDef = visit_FunctionDef
+
 _tree = Instrument().visit(_tree)
 ast.fix_missing_locations(_tree)
+
 def _safe(value):
     try:
         text = repr(value)
-        return text if len(text) < 120 else text[:117] + "..."
+        return text if len(text) <= 180 else text[:177] + "..."
     except Exception:
-        return "<объект>"
+        return "<не удалось показать>"
+
 def _snapshot(line, scope):
-    values = {str(k): _safe(v) for k, v in scope.items() if not str(k).startswith("_")}
+    ignored = {"_snapshot", "_emit_step"}
+    values = {str(k): _safe(v) for k, v in scope.items()
+              if not str(k).startswith("__") and str(k) not in ignored}
     _emit_step(line, json.dumps(values, ensure_ascii=False))
+
+_output = io.StringIO()
+_namespace = {"_snapshot": _snapshot}
 _code = compile(_tree, "<visualizer>", "exec")
-exec(_code, {})
+with contextlib.redirect_stdout(_output):
+    exec(_code, _namespace, _namespace)
+print(_output.getvalue(), end="")
 `;
     await pyodide.runPythonAsync(bootstrap);
     self.postMessage({ id, type: 'done' });
