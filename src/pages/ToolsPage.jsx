@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import EgeTemplates from '../components/EgeTemplates';
 
 const TOPICS = [
   { id: 'basics', name: 'Переменные', level: 'Лёгкая', title: 'Создай переменную', task: 'Создай переменную age со значением 16 и выведи её с помощью print().', hint: 'age = 16', test: /age\s*=\s*16/ },
@@ -230,9 +231,10 @@ export default function ToolsPage() {
   return <div className="tools-page">
     <header className="sandbox-heading"><p className="profile-eyebrow">ИНСТРУМЕНТЫ ДЛЯ ПРАКТИКИ</p><h1>Инструменты Python</h1><p>Исследуй код, тренируйся и быстро находи нужные конструкции.</p></header>
     <nav className="tools-tabs" aria-label="Инструменты">
-      {[['visualizer','Визуализатор'],['tasks','Случайные задания'],['cheats','Шпаргалка']].map(([id,label]) => <button key={id} className={tab === id ? 'tools-tab tools-tab--active' : 'tools-tab'} onClick={() => setTab(id)}>{label}</button>)}
+      {[['visualizer','Визуализатор'],['tasks','Случайные задания'],['cheats','Шпаргалка'],['ege','ЕГЭ по информатике']].map(([id,label]) => <button key={id} className={tab === id ? 'tools-tab tools-tab--active' : 'tools-tab'} onClick={() => setTab(id)}>{label}</button>)}
     </nav>
     {tab === 'visualizer' && <Visualizer />}
+    {tab === 'ege' && <EgeTemplates />}
     {tab === 'tasks' && <section className="tools-card">
       <div className="tools-card__heading"><div><span className="profile-eyebrow">ТРЕНИРОВКА</span><h2>Случайное задание</h2></div></div>
       <label className="tools-field">Тема<select value={topic} onChange={e => setTopic(e.target.value)}><option value="all">Любая тема</option>{TOPICS.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
