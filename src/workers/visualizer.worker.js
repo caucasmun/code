@@ -16,7 +16,17 @@ self.onmessage = async ({ data }) => {
     const pyodide = await getPyodide(runtimeUrl);
     const source = JSON.stringify(String(code || ''));
     pyodide.globals.set('_visualizer_emit', (payload) => {
-      self.postMessage({ id, type: 'step', ...payload });
+      // Python dict arrives in JavaScript as a PyProxy, not a plain JS object.
+      // Convert it before spreading/postMessage so line, variables and stack survive.
+      let step;
+      try {
+        step = payload && typeof payload.toJs === 'function'
+          ? payload.toJs({ dict_converter: Object.fromEntries })
+          : payload;
+        self.postMessage({ id, type: 'step', ...step });
+      } finally {
+        if (payload && typeof payload.destroy === 'function') payload.destroy();
+      }
     });
     pyodide.globals.set('_visualizer_output', (value) => {
       self.postMessage({ id, type: 'output', value });
