@@ -4,6 +4,14 @@ import PythonConsole from '../components/PythonConsole';
 import { runPython, submitPythonInput } from '../utils/pythonRunner';
 import { explainPythonError } from '../utils/pythonErrors';
 
+function downloadCurrentPython(code) {
+  const blob = new Blob([code], { type: 'text/x-python;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = 'main.py'; link.click();
+  URL.revokeObjectURL(url);
+}
+
 const STARTER = "name = input('Как тебя зовут? ')\nprint(f'Привет, {name}!')";
 
 export default function SandboxPage() {
@@ -68,6 +76,7 @@ export default function SandboxPage() {
           <button type="button" className="button button--primary" onClick={execute} disabled={running}>
             {running ? runLabel : '▶ Запустить код'}
           </button>
+          <button type="button" className="button button--ghost" onClick={() => downloadCurrentPython(code)}>↓ Скачать .py</button>
           <button type="button" className="button button--ghost" onClick={() => { setCode(STARTER); setOutput([]); setError(''); setPendingPrompt(null); }}>Сбросить пример</button>
           <span>Ctrl / ⌘ + Enter — запуск</span>
         </div>
