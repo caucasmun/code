@@ -71,7 +71,16 @@ export default function HomePage() {
           <p>Шаблоны и шпаргалки по заданиям № 1–23. Выбирай задание, редактируй Python-код и запускай его прямо на сайте.</p>
           <Link to="/tools?tab=ege" className="button button--primary">Открыть шаблоны ЕГЭ →</Link>
         </div>
-        <div className="home-ege-promo__visual" aria-hidden="true"><span>ЕГЭ</span><code>for task in tasks:</code><code>&nbsp;&nbsp;solve(task)</code><i>PYTHON · 2027</i></div>
+        <div className="home-ege-promo__visual home-ege-promo__visual--image" aria-hidden="true">
+          <img
+            className="home-ege-promo__image"
+            src="https://pic.rtbcdn.ru/video/2024-11-24/31/be/31bee896c845df969e9e4c94451c6a2b.jpg"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+          <span className="home-ege-promo__image-label">ЕГЭ · ИНФОРМАТИКА</span>
+        </div>
       </section>
 
       <section id="catalog" className="catalog" aria-labelledby="catalog-title">
