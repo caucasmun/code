@@ -217,7 +217,7 @@ function Visualizer() {
 }
 
 export default function ToolsPage() {
-  const [tab, setTab] = useState('visualizer');
+  const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get('tab') === 'ege' ? 'ege' : 'visualizer');
   const [topic, setTopic] = useState('all');
   const [task, setTask] = useState(null);
   const [answer, setAnswer] = useState('');
