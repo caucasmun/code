@@ -45,7 +45,7 @@ def _safe(value):
     except Exception:
         return "<не удалось отобразить>"
 
-def _trace(frame, event, arg):
+class _TraceLimitReached(Exception):\n    pass\n\ndef _trace(frame, event, arg):
     global _events, _truncated
     if frame.f_code.co_filename != _filename:
         return _trace
