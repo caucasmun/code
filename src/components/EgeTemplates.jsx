@@ -86,13 +86,22 @@ export default function EgeTemplates() {
         <span className="ege-library__count">23 задания</span>
       </div>
 
-      <div className="ege-library__selectors">
-        <label className="tools-field">Номер задания ЕГЭ
-          <select value={taskNumber} onChange={(event) => chooseTask(event.target.value)}>
-            {EGE_TASKS.map((item) => <option key={item.n} value={item.n}>№ {item.n} — {item.title}</option>)}
-          </select>
-        </label>
-        <label className="tools-field">Шаблон
+      <div className="ege-picker">
+        <div className="ege-picker__top">
+          <div><span className="profile-eyebrow">НАВИГАЦИЯ ПО КИМ</span><h3>Выбери задание</h3><p>23 темы · нажми на номер, чтобы открыть нужный шаблон</p></div>
+          <div className="ege-picker__progress"><strong>{String(taskNumber).padStart(2,'0')}</strong><span>/ 23</span></div>
+        </div>
+        <div className="ege-picker__grid" role="group" aria-label="Выбор задания ЕГЭ">
+          {EGE_TASKS.map((item) => <button type="button" key={item.n}
+            className={taskNumber === item.n ? 'ege-picker__item ege-picker__item--active' : 'ege-picker__item'}
+            onClick={() => chooseTask(item.n)} aria-pressed={taskNumber === item.n}>
+            <span className="ege-picker__number">{String(item.n).padStart(2,'0')}</span>
+            <span className="ege-picker__name">{item.area}</span>
+            {taskNumber === item.n && <span className="ege-picker__check">✓</span>}
+          </button>)}
+        </div>
+        <div className="ege-picker__selected"><span>ВЫБРАНО</span><strong>Задание № {task.n} · {task.area}</strong><span>{task.templates.length} {task.templates.length === 1 ? 'шаблон' : 'шаблона'}</span></div>
+        <label className="tools-field ege-picker__template">Вариант шаблона
           <select value={templateIndex} onChange={(event) => chooseTemplate(event.target.value)}>
             {task.templates.map((item, index) => <option key={item.name} value={index}>{item.name}</option>)}
           </select>
@@ -104,8 +113,9 @@ export default function EgeTemplates() {
       </div>
       <h3 className="ege-library__title">{task.title}</h3>
       <div className="ege-explanation ege-explanation--task">
-        <div className="ege-explanation__eyebrow">О ЧЁМ ЭТО ЗАДАНИЕ</div>
+        <div className="ege-explanation__eyebrow">КАК ПОДОЙТИ К РЕШЕНИЮ</div>
         <p>{task.explanation}</p>
+        {task.approach?.length > 0 && <ol className="ege-explanation__steps">{task.approach.map((step, index) => <li key={index}><span>{index + 1}</span><p>{step}</p></li>)}</ol>}
       </div>
       <p className="tools-muted">Это учебная заготовка с демонстрационными данными. Перед решением варианта замени их на значения из своего условия и проверь границы перебора.</p>
 
