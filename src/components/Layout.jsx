@@ -95,6 +95,7 @@ export default function Layout({ children }) {
             <NavLink to="/" end className="layout__link" onClick={closeMenu}>Игры</NavLink>
             <NavLink to="/course" className="layout__link" onClick={closeMenu}>Курс</NavLink>
             <NavLink to="/sandbox" className="layout__link" onClick={closeMenu}>Песочница</NavLink>
+            <NavLink to="/tools" className="layout__link" onClick={closeMenu}>Инструменты</NavLink>
             <NavLink to="/progress" className="layout__link" onClick={closeMenu}>Прогресс</NavLink>
             {user ? (
               <>
@@ -126,6 +127,7 @@ export default function Layout({ children }) {
         <NavLink to="/course" className="mobile-nav__item" aria-label="Курс" onClick={closeMenu}>
           <span className="mobile-nav__icon" aria-hidden="true">▤</span><span>Курс</span>
         </NavLink>
+        <NavLink to="/tools" className="mobile-nav__item" aria-label="Инструменты" onClick={closeMenu}><span className="mobile-nav__icon" aria-hidden="true">⌘</span><span>Инструменты</span></NavLink>
         <NavLink to="/sandbox" className="mobile-nav__item" aria-label="Практика" onClick={closeMenu}>
           <span className="mobile-nav__icon mobile-nav__icon--code" aria-hidden="true">{'</>'}</span><span>Практика</span>
         </NavLink>
