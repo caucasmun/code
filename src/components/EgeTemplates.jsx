@@ -103,10 +103,18 @@ export default function EgeTemplates() {
         <span>ЗАДАНИЕ № {task.n}</span><b>{task.area}</b>
       </div>
       <h3 className="ege-library__title">{task.title}</h3>
+      <div className="ege-explanation ege-explanation--task">
+        <div className="ege-explanation__eyebrow">О ЧЁМ ЭТО ЗАДАНИЕ</div>
+        <p>{task.explanation}</p>
+      </div>
       <p className="tools-muted">Это учебная заготовка с демонстрационными данными. Перед решением варианта замени их на значения из своего условия и проверь границы перебора.</p>
 
       <div className="ege-library__editor-head"><span>PYTHON EDITOR</span><span>Python 3 · Pyodide</span></div>
       <textarea className="tools-code ege-library__editor" value={code} onChange={(event) => setCode(event.target.value)} spellCheck="false" aria-label="Редактор шаблона ЕГЭ" />
+      <details className="ege-explanation ege-explanation--code" open>
+        <summary>Как работает этот код</summary>
+        <p>{template.explanation}</p>
+      </details>
       <div className="ege-library__actions">
         <button type="button" className="button button--primary" onClick={execute} disabled={running}>{running ? 'Выполняется…' : '▶ Запустить код'}</button>
         <button type="button" className="button button--ghost" onClick={copyCode}>{copied ? 'Скопировано' : 'Копировать код'}</button>
