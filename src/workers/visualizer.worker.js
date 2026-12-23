@@ -13,6 +13,7 @@ self.onmessage = async ({ data }) => {
   try {
     const pyodide = await getPyodide(runtimeUrl);
     const source = JSON.stringify(String(code || ''));
+    pyodide.globals.set('_emit_output', (value) => self.postMessage({ id, type: 'output', value }));
     pyodide.globals.set('_emit_step', (line, values) => {
       let variables = {};
       try { variables = JSON.parse(values); } catch {}
@@ -89,7 +90,7 @@ _namespace = {"_snapshot": _snapshot}
 _code = compile(_tree, "<visualizer>", "exec")
 with contextlib.redirect_stdout(_output):
     exec(_code, _namespace, _namespace)
-print(_output.getvalue(), end="")
+_emit_output(_output.getvalue())
 `;
     await pyodide.runPythonAsync(bootstrap);
     self.postMessage({ id, type: 'done' });
