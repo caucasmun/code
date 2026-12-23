@@ -45,14 +45,17 @@ def _safe(value):
     except Exception:
         return "<не удалось отобразить>"
 
-class _TraceLimitReached(Exception):\n    pass\n\ndef _trace(frame, event, arg):
+class _TraceLimitReached(Exception):
+    pass
+
+def _trace(frame, event, arg):
     global _events, _truncated
     if frame.f_code.co_filename != _filename:
         return _trace
     if event == "line":
         if _events >= _max_events:
             _truncated = True
-            return None
+            raise _TraceLimitReached()
         _events += 1
         local_values = {}
         for key, value in frame.f_locals.items():
@@ -80,7 +83,10 @@ try:
     with contextlib.redirect_stdout(_output):
         sys.settrace(_trace)
         try:
-            exec(_code, {"__name__": "__main__"})
+            try:
+                exec(_code, {"__name__": "__main__"})
+            except _TraceLimitReached:
+                pass
         finally:
             sys.settrace(None)
 finally:
